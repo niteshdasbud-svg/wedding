@@ -1,0 +1,175 @@
+{% extends 'base.html' %}
+
+{% block title %}Track Your Enquiry | Laxmi Printing Press{% endblock %}
+
+{% block content %}
+<section class="cart-page">
+    <div class="cart-hero">
+        <h1>Track Your Enquiry Status</h1>
+        <p>
+            Enter your Quotation Reference Number and registered phone number to view live progress.
+        </p>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="contact-alert {% if message.tags == 'error' %}contact-alert-error{% else %}contact-alert-success{% endif %}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="track-layout">
+        <!-- Lookup Form -->
+        <div class="checkout-form-card">
+            <h2>Find Your Quotation</h2>
+            <p class="subtitle">
+                Your reference number was shown after submitting your enquiry cart (e.g. <strong>RWC-20261216-123</strong>).
+            </p>
+
+            <form method="POST" action="{% url 'track_enquiry' %}">
+                {% csrf_token %}
+
+                <div class="form-group">
+                    <label for="id_enquiry_number">Enquiry Reference Number *</label>
+                    {{ form.enquiry_number }}
+                    {% if form.enquiry_number.errors %}
+                        <small style="color: #a32b2b; margin-top: 4px;">{{ form.enquiry_number.errors.0 }}</small>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label for="id_customer_phone">Registered Phone / WhatsApp Number *</label>
+                    {{ form.customer_phone }}
+                    {% if form.customer_phone.errors %}
+                        <small style="color: #a32b2b; margin-top: 4px;">{{ form.customer_phone.errors.0 }}</small>
+                    {% endif %}
+                </div>
+
+                <button type="submit" class="btn-submit-enquiry">
+                    Check Live Status &rarr;
+                </button>
+            </form>
+
+            {% if not_found %}
+            <div class="contact-alert contact-alert-error" style="margin-top: 18px; margin-bottom: 0;">
+                No matching enquiry found. Please verify both your Reference Number and 10-digit phone number.
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Status Result -->
+        <div>
+            {% if enquiry %}
+            <div class="success-card">
+                <div class="success-hero" style="padding: 26px 22px;">
+                    <div class="enquiry-reference-pill">
+                        REF: {{ enquiry.enquiry_number }}
+                    </div>
+                    <h2 style="margin: 12px 0 6px; font-size: 28px;">
+                        Status: {{ enquiry.get_status_display }}
+                    </h2>
+                    <p style="margin: 0; font-size: 13px;">
+                        Submitted on {{ enquiry.created_at|date:"d M Y, h:i A" }}
+                    </p>
+                </div>
+
+                <div class="success-body" style="padding: 24px;">
+                    {% if enquiry.status == 'cancelled' %}
+                        <div class="contact-alert contact-alert-error">
+                            This enquiry has been marked as <strong>Cancelled</strong>. Please contact us on {{ BUSINESS_PHONE }} if you need assistance.
+                        </div>
+                    {% else %}
+                        <div class="track-steps">
+                            {% for code, label in status_steps %}
+                            <div class="track-step {% if forloop.counter0 <= active_step_index %}is-done{% endif %} {% if forloop.counter0 == active_step_index %}is-current{% endif %}">
+                                <span class="track-step-dot">{% if forloop.counter0 <= active_step_index %}&#10003;{% else %}{{ forloop.counter }}{% endif %}</span>
+                                <span class="track-step-label">{{ label }}</span>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <div class="enquiry-details-grid">
+                        <div class="enquiry-meta-item">
+                            <small>Customer Name</small>
+                            <strong>{{ enquiry.customer_name }}</strong>
+                        </div>
+                        <div class="enquiry-meta-item">
+                            <small>Total Quantity</small>
+                            <strong>{{ enquiry.total_quantity }} cards</strong>
+                        </div>
+                        <div class="enquiry-meta-item">
+                            <small>Estimated Total</small>
+                            <strong>₹{{ enquiry.estimated_total|floatformat:2 }}</strong>
+                        </div>
+                        {% if enquiry.wedding_date %}
+                        <div class="enquiry-meta-item">
+                            <small>Wedding Date</small>
+                            <strong>{{ enquiry.wedding_date|date:"d M Y" }}</strong>
+                        </div>
+                        {% endif %}
+                        {% if enquiry.event_city %}
+                        <div class="enquiry-meta-item">
+                            <small>Delivery City</small>
+                            <strong>{{ enquiry.event_city }}</strong>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <h3 style="margin: 0 0 10px; font-size: 18px;">Selected Cards</h3>
+                    <div style="overflow-x: auto;">
+                        <table class="items-table">
+                            <thead>
+                                <tr>
+                                    <th>Card Design</th>
+                                    <th>Code</th>
+                                    <th>Qty</th>
+                                    <th style="text-align: right;">Subtotal</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in enquiry.items.all %}
+                                <tr>
+                                    <td><strong>{{ item.card_name }}</strong></td>
+                                    <td>{{ item.card_id_snapshot }}</td>
+                                    <td>{{ item.quantity }} pcs</td>
+                                    <td style="text-align: right;">₹{{ item.item_total }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div style="margin-top: 16px;">
+                        <a href="https://wa.me/{{ WHATSAPP_BUSINESS_NUMBER }}?text=Hello%20Laxmi%20Printing%20Press%2C%20I%20am%20following%20up%20on%20my%20enquiry%20%23{{ enquiry.enquiry_number }}."
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="btn-whatsapp-large">
+                            Chat on WhatsApp Regarding #{{ enquiry.enquiry_number }}
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="checkout-summary-card">
+                <h2>Need Help Finding Your Reference?</h2>
+                <p style="color: var(--text-body); font-size: 14px; margin-bottom: 14px;">
+                    Every quotation submitted through our Enquiry Cart receives a unique tracking number like <strong>RWC-20261216-123</strong>.
+                </p>
+                <ul class="assurance-list" style="margin-top: 0; border-top: none; padding-top: 0;">
+                    <li><span>&#10003;</span> Live stage updates from sample dispatch to printing</li>
+                    <li><span>&#10003;</span> Protected with your registered mobile number</li>
+                    <li><span>&#10003;</span> Direct WhatsApp follow-up option</li>
+                </ul>
+                <div style="margin-top: 18px;">
+                    <a href="{% url 'our_cards' %}" class="cart-button cart-button-light" style="width: 100%;">
+                        Browse Wedding Cards
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

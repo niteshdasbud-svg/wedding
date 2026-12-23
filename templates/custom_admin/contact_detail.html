@@ -1,0 +1,86 @@
+{% extends 'custom_admin/base_admin.html' %}
+
+{% block title %}Message from {{ contact.name }} | Laxmi Printing Press Admin{% endblock %}
+{% block page_title %}Message Dossier{% endblock %}
+
+{% block content %}
+<div class="admin-panel" style="max-width: 800px; margin: 0 auto;">
+    <div class="admin-panel-header">
+        <h2 class="admin-panel-title">Message from {{ contact.name }}</h2>
+        <a href="{% url 'custom_admin_contacts' %}" class="adm-btn adm-btn-outline adm-btn-sm">
+            &larr; Back to Messages
+        </a>
+    </div>
+
+    <div class="admin-panel-body">
+        <div style="background: #faf6f0; border: 1px solid #ebd9c4; border-radius: 8px; padding: 18px; margin-bottom: 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px;">
+            <div>
+                <small style="color: #7b6757; text-transform: uppercase; font-size: 11px; font-weight: 600;">Customer Name</small>
+                <div style="font-size: 15px; font-weight: 700; color: #2b1f17; margin-top: 2px;">
+                    {{ contact.name }}
+                </div>
+            </div>
+
+            <div>
+                <small style="color: #7b6757; text-transform: uppercase; font-size: 11px; font-weight: 600;">Phone</small>
+                <div style="font-size: 14px; color: #2b1f17; margin-top: 2px;">
+                    {% if contact.phone %}
+                    <a href="tel:{{ contact.phone }}" style="color: inherit; text-decoration: none; font-weight: 600;">
+                        📞 {{ contact.phone }}
+                    </a>
+                    {% else %}
+                    <span style="color: #888;">Not provided</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div>
+                <small style="color: #7b6757; text-transform: uppercase; font-size: 11px; font-weight: 600;">Email</small>
+                <div style="font-size: 14px; color: #2b1f17; margin-top: 2px;">
+                    <a href="mailto:{{ contact.email }}" style="color: inherit; text-decoration: none;">
+                        ✉ {{ contact.email }}
+                    </a>
+                </div>
+            </div>
+
+            <div>
+                <small style="color: #7b6757; text-transform: uppercase; font-size: 11px; font-weight: 600;">Enquiry Type</small>
+                <div style="margin-top: 2px;">
+                    <span class="badge" style="background: #eef2f7; color: #204060;">{{ contact.subject|default:"General" }}</span>
+                </div>
+            </div>
+        </div>
+
+        <div style="margin-bottom: 25px;">
+            <label class="adm-form-label">Full Customer Message:</label>
+            <div style="background: #ffffff; border: 1px solid var(--adm-border); border-radius: 8px; padding: 16px; font-size: 14px; line-height: 1.7; color: var(--adm-text-main); white-space: pre-line;">
+                {{ contact.message }}
+            </div>
+        </div>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="adm-form-group">
+                <label class="adm-form-label" for="id_status">Message Processing Status</label>
+                {{ form.status }}
+            </div>
+
+            <div class="adm-form-group">
+                <label class="adm-form-label" for="id_admin_notes">Staff Response Notes</label>
+                {{ form.admin_notes }}
+                <span class="adm-form-help">Log date customer was contacted, quote sent, or sample shared.</span>
+            </div>
+
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <button type="submit" class="adm-btn adm-btn-primary">
+                    Update Message Status &rarr;
+                </button>
+                <a href="{% url 'custom_admin_contacts' %}" class="adm-btn adm-btn-outline">
+                    Back
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

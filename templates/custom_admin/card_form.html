@@ -1,0 +1,127 @@
+{% extends 'custom_admin/base_admin.html' %}
+
+{% block title %}{{ title }} | Laxmi Printing Press Admin{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="admin-panel" style="max-width: 900px; margin: 0 auto;">
+    <div class="admin-panel-header">
+        <h2 class="admin-panel-title">{{ title }}</h2>
+        <a href="{% url 'custom_admin_cards' %}" class="adm-btn adm-btn-outline adm-btn-sm">
+            &larr; Back to Catalog
+        </a>
+    </div>
+
+    <div class="admin-panel-body">
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 18px;">
+                <div class="adm-form-group">
+                    <label class="adm-form-label" for="id_card_id">Card Unique ID / Code *</label>
+                    {{ form.card_id }}
+                    {% if form.card_id.errors %}
+                    <small style="color: #dc3545;">{{ form.card_id.errors.0 }}</small>
+                    {% endif %}
+                    <span class="adm-form-help">e.g. 004, 005, RWC-104</span>
+                </div>
+
+                <div class="adm-form-group">
+                    <label class="adm-form-label" for="id_price">Price Per Card (₹) *</label>
+                    {{ form.price }}
+                    {% if form.price.errors %}
+                    <small style="color: #dc3545;">{{ form.price.errors.0 }}</small>
+                    {% endif %}
+                    <span class="adm-form-help">Base unit price in INR</span>
+                </div>
+            </div>
+
+            <div class="adm-form-group">
+                <label class="adm-form-label" for="id_name">Wedding Card Full Title *</label>
+                {{ form.name }}
+                {% if form.name.errors %}
+                <small style="color: #dc3545;">{{ form.name.errors.0 }}</small>
+                {% endif %}
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1.5fr 1fr; gap: 18px; align-items: center;">
+                <div class="adm-form-group">
+                    <label class="adm-form-label" for="id_category">Collection Category</label>
+                    {{ form.category }}
+                    {% if form.category.errors %}
+                    <small style="color: #dc3545;">{{ form.category.errors.0 }}</small>
+                    {% endif %}
+                </div>
+
+                <div class="adm-form-group" style="padding-top: 18px;">
+                    <label style="display: flex; align-items: center; cursor: pointer; font-weight: 600;">
+                        {{ form.is_available }}
+                        <span>Available in Catalog (In Stock)</span>
+                    </label>
+                    <span class="adm-form-help">Uncheck to mark out of stock without deleting</span>
+                </div>
+            </div>
+
+            <div class="adm-form-group">
+                <label class="adm-form-label" for="id_description">Card Specifications &amp; Printing Description *</label>
+                {{ form.description }}
+                {% if form.description.errors %}
+                <small style="color: #dc3545;">{{ form.description.errors.0 }}</small>
+                {% endif %}
+                <span class="adm-form-help">Describe card paper (GSM), foiling, laser cut details, inserts included.</span>
+            </div>
+
+            <!-- Image Upload & Preview Section -->
+            <div style="border-top: 1px dashed var(--adm-border); padding-top: 20px; margin-top: 20px;">
+                <h3 style="font-size: 15px; margin: 0 0 8px; color: var(--adm-text-main);">
+                    Master Artwork &amp; Automatic Watermarking
+                </h3>
+                <p style="font-size: 12px; color: var(--adm-text-muted); margin: 0 0 16px;">
+                    Upload high-resolution master artwork (Max 8MB, JPG/PNG/WEBP). On saving, an optimized preview watermarked with <strong>Laxmi Printing Press</strong> will be created automatically.
+                </p>
+
+                <div style="display: grid; grid-template-columns: 1.5fr 1fr; gap: 20px;">
+                    <div>
+                        <div class="adm-form-group">
+                            <label class="adm-form-label" for="id_image">Upload Original Master Image File</label>
+                            {{ form.image }}
+                            {% if form.image.errors %}
+                            <small style="color: #dc3545;">{{ form.image.errors.0 }}</small>
+                            {% endif %}
+                        </div>
+
+                        <div class="adm-form-group">
+                            <label class="adm-form-label" for="id_image_url">Or Fallback External Image URL</label>
+                            {{ form.image_url }}
+                            {% if form.image_url.errors %}
+                            <small style="color: #dc3545;">{{ form.image_url.errors.0 }}</small>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div>
+                        <span class="adm-form-label">Live Image Preview:</span>
+                        <div class="image-preview-box" id="imagePreviewContainer">
+                            {% if is_edit and card.display_image_url %}
+                            <img src="{{ card.display_image_url }}" alt="Preview">
+                            {% else %}
+                            <span style="color: #999; font-size: 12px;">Select image to preview</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action buttons -->
+            <div style="display: flex; gap: 12px; margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--adm-border);">
+                <button type="submit" class="adm-btn adm-btn-primary" style="padding: 12px 24px;">
+                    Save Wedding Card &amp; Apply Watermark
+                </button>
+                <a href="{% url 'custom_admin_cards' %}" class="adm-btn adm-btn-outline" style="padding: 12px 20px;">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

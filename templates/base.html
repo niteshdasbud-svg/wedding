@@ -1,0 +1,183 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#fbf7f0">
+    <meta name="description"
+          content="Discover elegant wedding invitation cards at Laxmi Printing Press. Find beautiful designs for your special day.">
+
+    <title>{% block title %}Laxmi Printing Press | Elegant Wedding Invitations{% endblock %}</title>
+    <link rel="icon" type="image/svg+xml" href="{% url 'favicon' %}">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap"
+          rel="stylesheet">
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+
+    <div class="announcement-bar">
+        <p>MADE WITH LOVE FOR YOUR MOST SPECIAL DAY</p>
+    </div>
+
+    <header class="site-header">
+        <nav class="main-nav" aria-label="Main navigation">
+
+            <a href="{% url 'home' %}" class="logo">
+                <span class="logo-mark" aria-hidden="true">L</span>
+                <span class="logo-text">
+                    <span class="logo-name">Laxmi Printing Press</span>
+                    <span class="logo-tagline">WEDDING CARDS & PRINTING</span>
+                </span>
+            </a>
+
+            <button
+                class="menu-toggle"
+                type="button"
+                aria-label="Open navigation menu"
+                aria-expanded="false"
+                aria-controls="primary-navigation"
+            >
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+
+            <div class="nav-links" id="primary-navigation">
+                <a href="{% url 'home' %}">Home</a>
+
+                <a href="{% url 'our_cards' %}">Our Collection</a>
+
+                <a href="{% url 'enquiry_cart' %}">
+                    Enquiry Cart
+                    {% if request.session.enquiry_cart %}
+                        ({{ request.session.enquiry_cart|length }})
+                    {% endif %}
+                </a>
+
+                <a href="{% url 'track_enquiry' %}">Track Enquiry</a>
+
+                <a href="{% url 'about' %}">Our Story</a>
+
+                <a href="{% url 'contact' %}" class="nav-contact">
+                    Contact Us <span aria-hidden="true">↗</span>
+                </a>
+            </div>
+
+        </nav>
+    </header>
+
+    <main id="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+
+        <div class="footer-main">
+
+            <div class="footer-brand">
+                <a href="{% url 'home' %}" class="footer-logo">
+                    <span class="footer-logo-mark" aria-hidden="true">L</span>
+                    Laxmi Printing Press
+                </a>
+
+                <p>
+                    Thoughtfully chosen invitations for life's most
+                    beautiful celebrations. Let your first impression
+                    be as special as your big day.
+                </p>
+            </div>
+
+            <div class="footer-links">
+                <h3>Explore</h3>
+                <a href="{% url 'home' %}">Home</a>
+                <a href="{% url 'our_cards' %}">Our Collection</a>
+                <a href="{% url 'enquiry_cart' %}">Enquiry Cart</a>
+                <a href="{% url 'track_enquiry' %}">Track Enquiry</a>
+                <a href="{% url 'about' %}">About Us</a>
+                <a href="{% url 'contact' %}">Contact Us</a>
+            </div>
+
+            <div class="footer-contact">
+                <h3>Let's Connect</h3>
+                <p>Looking for an invitation made for your special day?</p>
+                <a href="{% url 'contact' %}" class="footer-cta">
+                    Get in Touch <span aria-hidden="true">→</span>
+                </a>
+            </div>
+
+        </div>
+
+        <div class="footer-bottom">
+            <p>© 2026 Laxmi Printing Press. All rights reserved.</p>
+            <p>Crafted for your beautiful beginnings. &bull; <a href="{% url 'admin_login' %}" style="color: inherit; text-decoration: none; opacity: 0.65;">Staff Portal</a></p>
+        </div>
+
+    </footer>
+
+    <!-- Floating WhatsApp Action Button -->
+    <a href="https://wa.me/{{ WHATSAPP_BUSINESS_NUMBER }}?text=Hello%20Laxmi%20Printing%20Press%2C%20I%20am%20interested%20in%20your%20wedding%20cards."
+       class="whatsapp-float"
+       target="_blank"
+       rel="noopener noreferrer"
+       aria-label="Chat with Laxmi Printing Press on WhatsApp"
+       title="Chat with Laxmi Printing Press on WhatsApp">
+        <span class="whatsapp-float-tooltip">Chat with us</span>
+        <svg class="whatsapp-float-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <path d="M13.601 2.326A7.85 7.85 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.9 7.9 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.9 7.9 0 0 0 13.6 2.326zM7.994 14.521a6.6 6.6 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.56 6.56 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592m3.615-4.934c-.197-.099-1.17-.578-1.353-.646-.182-.065-.315-.099-.445.099-.133.197-.513.646-.627.775-.114.133-.232.148-.43.05-.197-.1-.836-.308-1.592-.985-.59-.525-.985-1.175-1.103-1.372-.114-.198-.011-.304.088-.403.087-.088.197-.232.296-.346.1-.114.133-.198.198-.33.065-.134.034-.248-.015-.347-.05-.099-.445-1.076-.612-1.47-.16-.389-.323-.335-.445-.34-.114-.007-.247-.007-.38-.007a.73.73 0 0 0-.529.247c-.182.198-.691.677-.691 1.654s.71 1.916.81 2.049c.098.133 1.394 2.132 3.383 2.992.47.205.84.326 1.129.418.475.152.904.129 1.246.08.38-.058 1.171-.48 1.338-.943.164-.464.164-.86.114-.943-.049-.084-.182-.133-.38-.232"/>
+        </svg>
+    </a>
+
+    <script>
+        (function () {
+            // Mobile Menu Toggle
+            const menuButton = document.querySelector('.menu-toggle');
+            const navLinks = document.querySelector('.nav-links');
+
+            if (menuButton && navLinks) {
+                menuButton.addEventListener('click', function () {
+                    const isOpen = navLinks.classList.toggle('is-open');
+
+                    menuButton.setAttribute('aria-expanded', String(isOpen));
+                    menuButton.setAttribute(
+                        'aria-label',
+                        isOpen ? 'Close navigation menu' : 'Open navigation menu'
+                    );
+                });
+
+                navLinks.querySelectorAll('a').forEach(function (link) {
+                    link.addEventListener('click', function () {
+                        navLinks.classList.remove('is-open');
+                        menuButton.setAttribute('aria-expanded', 'false');
+                        menuButton.setAttribute('aria-label', 'Open navigation menu');
+                    });
+                });
+            }
+
+            // Image Protection Deterrents
+            // Disables context menu (right click) and drag-and-drop on protected images
+            document.addEventListener('contextmenu', function (e) {
+                if (e.target && (e.target.matches('img, .protected-image, .home-card-image, .product-image-wrap, .detail-image-wrap'))) {
+                    e.preventDefault();
+                    return false;
+                }
+            });
+
+            document.addEventListener('dragstart', function (e) {
+                if (e.target && e.target.nodeName === 'IMG') {
+                    e.preventDefault();
+                    return false;
+                }
+            });
+        })();
+    </script>
+
+</body>
+</html>

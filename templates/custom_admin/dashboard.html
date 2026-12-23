@@ -1,0 +1,204 @@
+{% extends 'custom_admin/base_admin.html' %}
+
+{% block title %}Dashboard | Laxmi Printing Press Admin{% endblock %}
+{% block page_title %}Executive Store Dashboard{% endblock %}
+
+{% block content %}
+<!-- Welcome & Quick Bar (Royal Burgundy & Gold Banner) -->
+<div class="adm-welcome-banner">
+    <div>
+        <h2>👑 Laxmi Printing Press</h2>
+        <p>Catalog Inventory, Customer Quotation Leads &amp; Print Order Pipeline</p>
+    </div>
+    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <a href="{% url 'custom_admin_card_add' %}" class="adm-btn adm-btn-gold">
+            + Add Wedding Card
+        </a>
+        <a href="{% url 'custom_admin_enquiries' %}" class="adm-btn adm-btn-outline" style="color: #ffffff; border-color: rgba(241, 209, 138, 0.4); background: rgba(0,0,0,0.2);">
+            View All Enquiries &rarr;
+        </a>
+    </div>
+</div>
+
+<!-- KPI Metrics Grid -->
+<div class="kpi-grid">
+    <div class="kpi-card" style="border-left: 4px solid var(--adm-burgundy-accent);">
+        <span class="kpi-label">Catalog Designs</span>
+        <div class="kpi-value">{{ total_cards }}</div>
+        <div class="kpi-subtext highlight-green">{{ available_cards }} Available in Catalog</div>
+    </div>
+
+    <div class="kpi-card" style="border-left: 4px solid var(--adm-gold-dark);">
+        <span class="kpi-label">Total Quotations</span>
+        <div class="kpi-value" style="color: var(--adm-gold-dark);">{{ total_enquiries }}</div>
+        <div class="kpi-subtext">Received via website cart</div>
+    </div>
+
+    <div class="kpi-card" style="border-left: 4px solid var(--adm-danger);">
+        <span class="kpi-label">New Leads</span>
+        <div class="kpi-value" style="color: var(--adm-danger);">{{ new_leads }}</div>
+        <div class="kpi-subtext highlight-red">Pending callback / samples</div>
+    </div>
+
+    <div class="kpi-card" style="border-left: 4px solid var(--adm-success);">
+        <span class="kpi-label">Confirmed Orders</span>
+        <div class="kpi-value" style="color: var(--adm-success);">{{ confirmed_orders }}</div>
+        <div class="kpi-subtext highlight-green">Weddings confirmed</div>
+    </div>
+
+    <div class="kpi-card" style="border-left: 4px solid var(--adm-gold-main);">
+        <span class="kpi-label">Pipeline Value</span>
+        <div class="kpi-value" style="color: var(--adm-gold-dark); font-size: 28px;">₹{{ pipeline_sum|floatformat:2 }}</div>
+        <div class="kpi-subtext highlight-gold">Total customer quote volume</div>
+    </div>
+
+    <div class="kpi-card" style="border-left: 4px solid var(--adm-burgundy-light);">
+        <span class="kpi-label">Contact Messages</span>
+        <div class="kpi-value" style="color: var(--adm-burgundy-light);">{{ pending_contacts }}</div>
+        <div class="kpi-subtext">General inquiries pending</div>
+    </div>
+</div>
+
+<!-- Recent Enquiries Pipeline Table -->
+<div class="admin-panel">
+    <div class="admin-panel-header">
+        <h2 class="admin-panel-title">Recent Quotation Requests</h2>
+        <a href="{% url 'custom_admin_enquiries' %}" class="adm-btn adm-btn-secondary adm-btn-sm">
+            View All Enquiries &rarr;
+        </a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="adm-table">
+            <thead>
+                <tr>
+                    <th>Ref Number</th>
+                    <th>Customer Name</th>
+                    <th>WhatsApp / Phone</th>
+                    <th>Wedding Date</th>
+                    <th>Cards Requested</th>
+                    <th>Estimated Total</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for enq in recent_enquiries %}
+                <tr>
+                    <td>
+                        <strong style="color: var(--adm-burgundy-accent);">#{{ enq.enquiry_number }}</strong>
+                    </td>
+                    <td>
+                        <strong>{{ enq.customer_name }}</strong>
+                        {% if enq.event_city %}<br><small style="color: var(--adm-text-muted);">📍 {{ enq.event_city }}</small>{% endif %}
+                    </td>
+                    <td>
+                        <a href="tel:{{ enq.customer_phone }}" style="color: inherit; text-decoration: none; font-weight: 600;">
+                            📞 {{ enq.customer_phone }}
+                        </a>
+                    </td>
+                    <td>
+                        {{ enq.wedding_date|date:"d M Y"|default:"-" }}
+                    </td>
+                    <td>
+                        <strong>{{ enq.total_quantity }}</strong> pcs
+                    </td>
+                    <td>
+                        <strong style="color: var(--adm-burgundy-main); font-size: 15px;">₹{{ enq.estimated_total|floatformat:2 }}</strong>
+                    </td>
+                    <td>
+                        {% if enq.status == 'new' %}
+                            <span class="badge badge-new">New Lead</span>
+                        {% elif enq.status == 'contacted' %}
+                            <span class="badge badge-contacted">Contacted</span>
+                        {% elif enq.status == 'sample_sent' %}
+                            <span class="badge badge-sample">Sample Sent</span>
+                        {% elif enq.status == 'quoted' %}
+                            <span class="badge badge-quoted">Quoted</span>
+                        {% elif enq.status == 'confirmed' %}
+                            <span class="badge badge-confirmed">Confirmed</span>
+                        {% elif enq.status == 'completed' %}
+                            <span class="badge badge-completed">Completed</span>
+                        {% else %}
+                            <span class="badge badge-cancelled">Cancelled</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{% url 'custom_admin_enquiry_detail' enq.enquiry_number %}" class="adm-btn adm-btn-primary adm-btn-sm">
+                            Manage &amp; WhatsApp &rarr;
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" style="text-align: center; padding: 30px; color: var(--adm-text-muted);">
+                        No quotation enquiries received yet.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Collections Summary Grid -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px;">
+    <div class="admin-panel">
+        <div class="admin-panel-header">
+            <h2 class="admin-panel-title">Collections Inventory</h2>
+            <a href="{% url 'custom_admin_categories' %}" class="adm-btn adm-btn-secondary adm-btn-sm">
+                Manage Collections &rarr;
+            </a>
+        </div>
+        <div class="table-responsive">
+            <table class="adm-table">
+                <thead>
+                    <tr>
+                        <th>Collection Name</th>
+                        <th>Slug</th>
+                        <th>Total Cards</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for cat in categories_stat %}
+                    <tr>
+                        <td><strong>{{ cat.name }}</strong></td>
+                        <td><code>{{ cat.slug }}</code></td>
+                        <td>
+                            <span class="badge badge-quoted">{{ cat.card_count }} Cards</span>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="3" style="text-align: center; padding: 20px; color: var(--adm-text-muted);">
+                            No collections created yet.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Quick Shortcuts Card -->
+    <div class="admin-panel">
+        <div class="admin-panel-header">
+            <h2 class="admin-panel-title">Master Artwork &amp; Export Tools</h2>
+        </div>
+        <div class="admin-panel-body" style="display: flex; flex-direction: column; gap: 14px;">
+            <p style="margin: 0; font-size: 13px; color: var(--adm-text-muted); line-height: 1.6;">
+                Manage raw master files, download print-ready resolutions, and export order books for accounting.
+            </p>
+            <a href="{% url 'custom_admin_enquiries_export' %}" class="adm-btn adm-btn-success" style="width: 100%;">
+                📥 Export All Enquiries (Excel / CSV)
+            </a>
+            <a href="{% url 'custom_admin_cards' %}" class="adm-btn adm-btn-secondary" style="width: 100%;">
+                🖼️ View All Cards &amp; Download Print Masters
+            </a>
+            <a href="{% url 'custom_admin_contacts' %}" class="adm-btn adm-btn-outline" style="width: 100%;">
+                💬 Check Customer Contact Messages
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

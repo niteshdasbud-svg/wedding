@@ -1,0 +1,242 @@
+
+{% extends 'base.html' %}
+
+{% block title %}About Us | Laxmi Printing Press{% endblock %}
+
+
+{% block content %}
+
+<main class="about-page">
+
+    <section class="about-hero">
+        <div class="about-container">
+            <span class="about-eyebrow">Our Story • Your Celebration</span>
+
+            <h1>
+                About <span>Laxmi Printing Press</span>
+            </h1>
+
+            <p>
+                Every wedding begins with an invitation. We help you
+                welcome your loved ones with beautiful wedding cards
+                that reflect the joy, traditions and personality of
+                your special day.
+            </p>
+        </div>
+    </section>
+
+    <section class="about-section">
+        <div class="about-container about-intro-grid">
+
+            <div class="about-intro-image">
+                <img
+                    src="https://images.unsplash.com/photo-1607190074257-dd4b7af0309f?auto=format&fit=crop&w=1000&q=85"
+                    alt="Elegant wedding invitation details"
+                    loading="lazy"
+                >
+
+                <div class="about-image-caption">
+                    An invitation to remember
+                </div>
+            </div>
+
+            <div class="about-intro-text">
+                <span class="about-section-label">Who We Are</span>
+
+                <h2>Making Your Special Moments More Meaningful</h2>
+
+                <div class="about-divider"></div>
+
+                <p>
+                    Welcome to Laxmi Printing Press, your destination
+                    for elegant and thoughtfully designed wedding
+                    invitations.
+                </p>
+
+                <p>
+                    We believe a wedding invitation is more than a
+                    card. It is the first glimpse of a celebration,
+                    a way to share happiness and a keepsake of a
+                    memorable occasion.
+                </p>
+
+                <p>
+                    Our collection focuses on beautiful designs,
+                    thoughtful presentation and options for different
+                    tastes and budgets, helping you find an invitation
+                    that feels right for your celebration.
+                </p>
+            </div>
+
+        </div>
+    </section>
+
+    <section class="about-mission">
+        <div class="about-container">
+
+            <div class="about-mission-heading">
+                <span class="about-section-label">What Guides Us</span>
+
+                <h2>Our Mission &amp; Vision</h2>
+
+                <p>
+                    Our goal is to make choosing wedding invitations
+                    a pleasant and simple experience, from exploring
+                    designs to making an enquiry.
+                </p>
+            </div>
+
+            <div class="about-values-grid">
+
+                <article class="about-value-card">
+                    <div class="about-value-icon" aria-hidden="true">
+                        ♡
+                    </div>
+
+                    <h3>Our Mission</h3>
+
+                    <p>
+                        To offer attractive wedding invitation designs,
+                        quality-focused printing options and helpful
+                        service for celebrations of every style.
+                    </p>
+                </article>
+
+                <article class="about-value-card">
+                    <div class="about-value-icon" aria-hidden="true">
+                        ✧
+                    </div>
+
+                    <h3>Our Vision</h3>
+
+                    <p>
+                        To become a trusted choice for wedding
+                        invitations by combining timeless elegance
+                        with designs suited to modern celebrations.
+                    </p>
+                </article>
+
+                <article class="about-value-card">
+                    <div class="about-value-icon" aria-hidden="true">
+                        ❀
+                    </div>
+
+                    <h3>Our Promise</h3>
+
+                    <p>
+                        To help customers explore suitable designs
+                        and understand their options before finalising
+                        an invitation for their special day.
+                    </p>
+                </article>
+
+            </div>
+        </div>
+    </section>
+
+    <section class="about-why">
+        <div class="about-container">
+
+            <div class="about-why-heading">
+                <span class="about-section-label">The Royal Difference</span>
+
+                <h2>Why Choose Laxmi Printing Press?</h2>
+
+                <p>
+                    Finding the right invitation should feel exciting,
+                    not complicated. We aim to make the experience
+                    convenient and personal.
+                </p>
+            </div>
+
+            <div class="about-benefit-grid">
+
+                <article class="about-benefit">
+                    <div class="about-benefit-check" aria-hidden="true">
+                        ✓
+                    </div>
+
+                    <div>
+                        <h3>Elegant Designs</h3>
+                        <p>
+                            Explore invitation styles ranging from
+                            traditional looks to modern and elegant
+                            designs.
+                        </p>
+                    </div>
+                </article>
+
+                <article class="about-benefit">
+                    <div class="about-benefit-check" aria-hidden="true">
+                        ✓
+                    </div>
+
+                    <div>
+                        <h3>Options for Different Budgets</h3>
+                        <p>
+                            Browse different designs and enquire about
+                            options that suit your preferences and budget.
+                        </p>
+                    </div>
+                </article>
+
+                <article class="about-benefit">
+                    <div class="about-benefit-check" aria-hidden="true">
+                        ✓
+                    </div>
+
+                    <div>
+                        <h3>Quality-Focused Printing</h3>
+                        <p>
+                            Choose invitations with attention to design,
+                            presentation and printing requirements.
+                        </p>
+                    </div>
+                </article>
+
+                <article class="about-benefit">
+                    <div class="about-benefit-check" aria-hidden="true">
+                        ✓
+                    </div>
+
+                    <div>
+                        <h3>Personal Enquiry Support</h3>
+                        <p>
+                            Share your selected designs and quantities
+                            so your requirements can be discussed clearly.
+                        </p>
+                    </div>
+                </article>
+
+            </div>
+        </div>
+    </section>
+
+    <section class="about-cta">
+        <div class="about-container">
+
+            <span class="about-section-label">
+                Begin Your Wedding Invitation Journey
+            </span>
+
+            <h2>Let's Find the Perfect Invitation for Your Celebration</h2>
+
+            <p>
+                Explore our collection, save your favourite wedding
+                cards to your enquiry cart and tell us what you have
+                in mind.
+            </p>
+
+            <a
+                href="{% url 'our_cards' %}"
+                class="about-cta-button"
+            >
+                Explore Our Wedding Cards
+            </a>
+
+        </div>
+    </section>
+
+</main>
+
+{% endblock %}

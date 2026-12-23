@@ -1,0 +1,38 @@
+# Virtual Environment
+venv/
+.venv/
+env/
+
+# Environment Variables & Secrets
+.env
+*.env
+
+# SQLite Database
+*.sqlite3
+db.sqlite3
+
+# Python Cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Logs
+logs/
+*.log
+
+# Media files in production (optional, keep local uploads out of repo)
+# media/
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+.env
+venv/
+db.sqlite3
+media/
+logs/
+__pycache__/
+*.pyc

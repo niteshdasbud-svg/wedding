@@ -1,0 +1,303 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Laxmi Printing Press | Elegant Wedding Invitations{% endblock %}
+    
+
+{% block content %}
+
+<div class="home-page">
+
+    <!-- HERO SECTION -->
+    <section class="home-hero">
+        <div class="hero-content">
+            <p class="hero-subtitle">
+                YOUR SPECIAL DAY, OUR SPECIAL DESIGNS
+            </p>
+
+            <h1>Make Your Wedding Memorable</h1>
+
+            <p>
+                Discover beautiful wedding invitations crafted for
+                your special day. Explore traditional, premium,
+                floral and designer wedding card collections.
+            </p>
+
+            <a href="{% url 'our_cards' %}" class="home-btn">
+                Explore Collection
+            </a>
+
+            <a href="{% url 'contact' %}"
+               class="home-btn home-btn-outline">
+                Contact Us
+            </a>
+        </div>
+
+        <div class="hero-image-wrap">
+            {% if hero_cards %}
+            <div class="hero-slider" id="heroCardSlider" aria-label="Featured wedding cards slideshow">
+                <div class="hero-slider-track" id="heroSliderTrack">
+                    {% for card in hero_cards %}
+                    <a href="{% url 'card_detail' card.card_id %}" class="hero-slide">
+                        <img
+                            src="{{ card.display_image_url }}"
+                            alt="Wedding card design"
+                            class="protected-image"
+                            draggable="false"
+                        >
+                    </a>
+                    {% endfor %}
+                </div>
+
+                {% if hero_cards|length > 1 %}
+                <div class="hero-slider-dots" id="heroSliderDots">
+                    {% for card in hero_cards %}
+                    <button
+                        type="button"
+                        class="hero-slider-dot {% if forloop.first %}is-active{% endif %}"
+                        data-index="{{ forloop.counter0 }}"
+                        aria-label="Show card {{ forloop.counter }}"
+                    ></button>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+            {% else %}
+            <div class="home-card-placeholder">
+                Laxmi Printing Press
+            </div>
+            {% endif %}
+        </div>
+    </section>
+
+    <!-- BENEFITS -->
+    <section class="home-benefits">
+        <div class="benefit-item">
+            <strong>Beautiful Designs</strong>
+            Invitations for your special moments
+        </div>
+
+        <div class="benefit-item">
+            <strong>Multiple Collections</strong>
+            Discover designs for every taste
+        </div>
+
+        <div class="benefit-item">
+            <strong>Personal Enquiry</strong>
+            Contact us about your favourite card
+        </div>
+    </section>
+
+    <!-- FEATURED CARDS -->
+    <section class="home-section">
+        <div class="home-section-heading">
+            <span>OUR SELECTION</span>
+            <h2>Featured Wedding Cards</h2>
+            <p>Explore some of our latest available designs.</p>
+        </div>
+
+        <div class="home-card-grid">
+            {% for card in featured_cards %}
+                <article class="home-wedding-card">
+                    <a href="{% url 'card_detail' card.card_id %}"
+                       style="text-decoration:none;color:inherit;">
+
+                        <div class="home-card-image">
+                            {% if card.display_image_url %}
+                                <img src="{{ card.display_image_url }}"
+                                     alt="{{ card.name }}"
+                                     class="protected-image"
+                                     draggable="false">
+                            {% else %}
+                                <div class="home-card-placeholder">
+                                    {{ card.name }}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </a>
+
+                    <div class="home-card-info">
+                        <div class="home-card-category">
+                            {{ card.category_name }}
+                        </div>
+
+                        <h3>{{ card.name }}</h3>
+
+                        <div class="home-card-price">
+                            ₹{{ card.price|floatformat:2 }}
+                        </div>
+
+                        <a class="home-card-link"
+                           href="{% url 'card_detail' card.card_id %}">
+                            View Details →
+                        </a>
+                    </div>
+                </article>
+            {% empty %}
+                <div class="home-empty">
+                    <p>No featured cards available yet.</p>
+                    <p>Add wedding cards through the Django Admin panel.</p>
+                </div>
+            {% endfor %}
+        </div>
+
+        <div class="home-view-all">
+            <a href="{% url 'our_cards' %}" class="home-btn">
+                View All Wedding Cards
+            </a>
+        </div>
+    </section>
+
+    <!-- CATEGORY-WISE SECTIONS -->
+    {% for section in category_sections %}
+        <section class="home-section home-category-section">
+
+            <div class="home-category-heading">
+                <div>
+                    <h2>{{ section.name }}</h2>
+                    <p>
+                        Explore our {{ section.name|lower }}
+                        collection.
+                    </p>
+                </div>
+
+                <a href="{% url 'our_cards' %}?category={{ section.slug }}">
+                    View All →
+                </a>
+            </div>
+
+            <div class="home-card-grid">
+                {% for card in section.cards %}
+                    <article class="home-wedding-card">
+                        <a href="{% url 'card_detail' card.card_id %}"
+                           style="text-decoration:none;color:inherit;">
+
+                            <div class="home-card-image">
+                                {% if card.display_image_url %}
+                                    <img src="{{ card.display_image_url }}"
+                                         alt="{{ card.name }}"
+                                         class="protected-image"
+                                         draggable="false">
+                                {% else %}
+                                    <div class="home-card-placeholder">
+                                        {{ card.name }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </a>
+
+                        <div class="home-card-info">
+                            <div class="home-card-category">
+                                {{ card.category_name }}
+                            </div>
+
+                            <h3>{{ card.name }}</h3>
+
+                            <div class="home-card-price">
+                                ₹{{ card.price|floatformat:2 }}
+                            </div>
+
+                            <a class="home-card-link"
+                               href="{% url 'card_detail' card.card_id %}">
+                                View Details →
+                            </a>
+                        </div>
+                    </article>
+                {% empty %}
+                    <div class="home-empty">
+                        No cards available in this category.
+                    </div>
+                {% endfor %}
+            </div>
+
+        </section>
+    {% endfor %}
+
+    <!-- CONTACT CTA -->
+    <section class="home-contact">
+        <h2>Make Your Invitation Special</h2>
+
+        <p>
+            Found a design you love? Contact us to enquire about your
+            wedding invitation.
+        </p>
+
+        <a href="{% url 'contact' %}" class="home-btn">
+            Contact Us
+        </a>
+    </section>
+
+</div>
+
+<script>
+    (function () {
+        const track = document.getElementById('heroSliderTrack');
+        if (!track) return;
+
+        const slides = track.querySelectorAll('.hero-slide');
+        const dots = document.querySelectorAll('.hero-slider-dot');
+        const total = slides.length;
+        if (total <= 1) return;
+
+        // Clone first slide at the end for seamless one-direction infinite sliding
+        const firstClone = slides[0].cloneNode(true);
+        track.appendChild(firstClone);
+
+        let current = 0;
+        let isResetting = false;
+
+        function updateDots(index) {
+            const activeIdx = index % total;
+            dots.forEach(function (dot, i) {
+                dot.classList.toggle('is-active', i === activeIdx);
+            });
+        }
+
+        function snapToStart() {
+            if (!isResetting) return;
+            isResetting = false;
+            track.style.transition = 'none';
+            current = 0;
+            track.style.transform = 'translateX(0%)';
+            void track.offsetWidth;
+            track.style.transition = 'transform 0.55s ease-in-out';
+        }
+
+        track.addEventListener('transitionend', function () {
+            if (current >= total) {
+                snapToStart();
+            }
+        });
+
+        function nextSlide() {
+            if (current >= total) {
+                snapToStart();
+            }
+            current += 1;
+            track.style.transition = 'transform 0.55s ease-in-out';
+            track.style.transform = 'translateX(-' + (current * 100) + '%)';
+            updateDots(current);
+
+            if (current >= total) {
+                isResetting = true;
+                setTimeout(snapToStart, 600);
+            }
+        }
+
+        let timer = setInterval(nextSlide, 2000);
+
+        dots.forEach(function (dot) {
+            dot.addEventListener('click', function () {
+                clearInterval(timer);
+                isResetting = false;
+                current = parseInt(this.getAttribute('data-index'), 10) || 0;
+                track.style.transition = 'transform 0.55s ease-in-out';
+                track.style.transform = 'translateX(-' + (current * 100) + '%)';
+                updateDots(current);
+                timer = setInterval(nextSlide, 2000);
+            });
+        });
+    })();
+</script>
+
+{% endblock %}

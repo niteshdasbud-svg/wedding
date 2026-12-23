@@ -1,0 +1,164 @@
+{% extends 'custom_admin/base_admin.html' %}
+
+{% block title %}Quotation Enquiries Pipeline | Laxmi Printing Press Admin{% endblock %}
+{% block page_title %}Customer Enquiries &amp; Quotations{% endblock %}
+
+{% block content %}
+<div class="admin-panel">
+    <div class="admin-panel-header">
+        <div>
+            <h2 class="admin-panel-title">Quotation Pipeline ({{ enquiries.paginator.count }})</h2>
+            <span style="font-size: 12px; color: var(--adm-text-muted);">
+                Leads captured through website enquiry cart
+            </span>
+        </div>
+
+        <div style="display: flex; gap: 10px;">
+            <a href="{% url 'custom_admin_enquiries_export' %}{% if selected_status %}?status={{ selected_status }}{% endif %}" class="adm-btn adm-btn-success adm-btn-sm">
+                📥 Export CSV
+            </a>
+        </div>
+    </div>
+
+    <div class="admin-panel-body" style="padding-bottom: 0;">
+        <!-- Status Filter Tabs / Pills -->
+        <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px;">
+            <a href="{% url 'custom_admin_enquiries' %}" class="adm-btn {% if not selected_status %}adm-btn-primary{% else %}adm-btn-outline{% endif %} adm-btn-sm">
+                All ({{ total_enquiries }})
+            </a>
+            {% for code, label in status_choices %}
+            <a href="{% url 'custom_admin_enquiries' %}?status={{ code }}" class="adm-btn {% if selected_status == code %}adm-btn-primary{% else %}adm-btn-outline{% endif %} adm-btn-sm">
+                {{ label }}
+            </a>
+            {% endfor %}
+        </div>
+
+        <!-- Search Bar -->
+        <form method="GET" class="filter-bar">
+            {% if selected_status %}
+            <input type="hidden" name="status" value="{{ selected_status }}">
+            {% endif %}
+            <div class="filter-group">
+                <input
+                    type="search"
+                    name="q"
+                    class="search-input"
+                    placeholder="Search by customer, phone, city, or REF #..."
+                    value="{{ search_query }}"
+                >
+                <button type="submit" class="adm-btn adm-btn-secondary">Search</button>
+                <a href="{% url 'custom_admin_enquiries' %}" class="adm-btn adm-btn-outline">Clear</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Enquiries Table -->
+    <div class="table-responsive">
+        <table class="adm-table">
+            <thead>
+                <tr>
+                    <th>Ref #</th>
+                    <th>Customer Name</th>
+                    <th>Contact Info</th>
+                    <th>Wedding Date</th>
+                    <th>Designs &amp; Qty</th>
+                    <th>Quotation Total</th>
+                    <th>Pipeline Stage</th>
+                    <th>Date</th>
+                    <th style="text-align: right;">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for enq in enquiries %}
+                <tr>
+                    <td>
+                        <strong style="color: #69472f;">#{{ enq.enquiry_number }}</strong>
+                    </td>
+                    <td>
+                        <strong>{{ enq.customer_name }}</strong>
+                        {% if enq.event_city %}
+                        <br><small style="color: #777;">📍 {{ enq.event_city }}</small>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="tel:{{ enq.customer_phone }}" style="color: inherit; text-decoration: none; font-weight: 600;">
+                            📞 {{ enq.customer_phone }}
+                        </a>
+                        {% if enq.customer_email %}
+                        <br><small style="color: #888;">✉ {{ enq.customer_email }}</small>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {{ enq.wedding_date|date:"d M Y"|default:"-" }}
+                    </td>
+                    <td>
+                        <strong>{{ enq.total_quantity }}</strong> cards
+                        <br>
+                        <small style="color: #666;">
+                            {% for it in enq.items.all %}
+                                {{ it.card_name|truncatewords:2 }} ({{ it.quantity }}),
+                            {% endfor %}
+                        </small>
+                    </td>
+                    <td>
+                        <strong style="color: var(--adm-burgundy-main); font-size: 15px;">₹{{ enq.estimated_total|floatformat:2 }}</strong>
+                    </td>
+                    <td>
+                        {% if enq.status == 'new' %}
+                            <span class="badge badge-new">New Lead</span>
+                        {% elif enq.status == 'contacted' %}
+                            <span class="badge badge-contacted">Contacted</span>
+                        {% elif enq.status == 'sample_sent' %}
+                            <span class="badge badge-sample">Sample Sent</span>
+                        {% elif enq.status == 'quoted' %}
+                            <span class="badge badge-quoted">Quoted</span>
+                        {% elif enq.status == 'confirmed' %}
+                            <span class="badge badge-confirmed">Confirmed</span>
+                        {% elif enq.status == 'completed' %}
+                            <span class="badge badge-completed">Completed</span>
+                        {% else %}
+                            <span class="badge badge-cancelled">Cancelled</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <small style="color: #888;">{{ enq.created_at|date:"d M, H:i" }}</small>
+                    </td>
+                    <td style="text-align: right;">
+                        <a href="{% url 'custom_admin_enquiry_detail' enq.enquiry_number %}" class="adm-btn adm-btn-primary adm-btn-sm">
+                            Manage Order &rarr;
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="9" style="text-align: center; padding: 40px; color: #888;">
+                        No quotation enquiries found.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    {% if enquiries.has_other_pages %}
+    <div style="padding: 20px; display: flex; justify-content: center; gap: 8px;">
+        {% if enquiries.has_previous %}
+        <a href="?page={{ enquiries.previous_page_number }}&q={{ search_query }}&status={{ selected_status }}" class="adm-btn adm-btn-outline adm-btn-sm">&laquo; Prev</a>
+        {% endif %}
+
+        {% for num in enquiries.paginator.page_range %}
+            {% if enquiries.number == num %}
+            <span class="adm-btn adm-btn-primary adm-btn-sm">{{ num }}</span>
+            {% elif num > enquiries.number|add:'-3' and num < enquiries.number|add:'3' %}
+            <a href="?page={{ num }}&q={{ search_query }}&status={{ selected_status }}" class="adm-btn adm-btn-outline adm-btn-sm">{{ num }}</a>
+            {% endif %}
+        {% endfor %}
+
+        {% if enquiries.has_next %}
+        <a href="?page={{ enquiries.next_page_number }}&q={{ search_query }}&status={{ selected_status }}" class="adm-btn adm-btn-outline adm-btn-sm">Next &raquo;</a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

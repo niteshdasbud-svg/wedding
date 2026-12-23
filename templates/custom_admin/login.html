@@ -1,0 +1,240 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login | Laxmi Printing Press Portal</title>
+    <link rel="icon" type="image/svg+xml" href="{% url 'favicon' %}">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{% static 'css/custom_admin.css' %}">
+    <style>
+        body.login-body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #faf8f5;
+            margin: 0;
+            padding: 20px;
+            font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            color: #24201e;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 410px;
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+            overflow: hidden;
+            border: 1px solid #e7dfd5;
+        }
+
+        .login-header {
+            background: #f3eee7;
+            padding: 28px 24px 22px;
+            text-align: center;
+            border-bottom: 1px solid #e7dfd5;
+        }
+
+        .login-brand-icon {
+            font-size: 30px;
+            margin-bottom: 6px;
+            display: inline-block;
+        }
+
+        .login-header h1 {
+            margin: 0 0 4px;
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 28px;
+            color: #24201e;
+            font-weight: 700;
+        }
+
+        .login-header p {
+            margin: 0;
+            color: #8b5e34;
+            font-size: 11px;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+
+        .login-body-content {
+            padding: 28px 26px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #24201e;
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 18px;
+        }
+
+        .login-input {
+            width: 100%;
+            padding: 11px 13px;
+            border: 1px solid #e7dfd5;
+            border-radius: 8px;
+            font-size: 14px;
+            background: #faf8f5;
+            color: #24201e;
+            outline: none;
+            box-sizing: border-box;
+        }
+
+        .login-input:focus {
+            border-color: #8b5e34;
+            background: #ffffff;
+        }
+
+        .toggle-btn {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: transparent;
+            border: none;
+            color: #8b5e34;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            padding: 4px;
+        }
+
+        .btn-submit-login {
+            width: 100%;
+            padding: 12px;
+            background: #8b5e34;
+            color: #ffffff;
+            border: 1px solid #8b5e34;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 6px;
+        }
+
+        .btn-submit-login:hover {
+            background: #6e4825;
+        }
+
+        .login-footer-links {
+            text-align: center;
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 1px solid #e7dfd5;
+            font-size: 13px;
+        }
+
+        .login-footer-links a {
+            color: #8b5e34;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .login-footer-links a:hover {
+            text-decoration: underline;
+        }
+
+        .alert-error {
+            background: #fdeeee;
+            border: 1px solid #f5cccc;
+            color: #a32b2b;
+            padding: 11px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            margin-bottom: 16px;
+        }
+
+        .alert-info {
+            background: #f3eee7;
+            border: 1px solid #e7dfd5;
+            color: #6e4825;
+            padding: 11px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            margin-bottom: 16px;
+        }
+    </style>
+</head>
+<body class="login-body">
+
+    <div class="login-card">
+        <div class="login-header">
+            <span class="login-brand-icon">👑</span>
+            <h1>Laxmi Printing Press</h1>
+            <p>Admin Operations Portal</p>
+        </div>
+
+        <div class="login-body-content">
+            <!-- Messages -->
+            {% if messages %}
+                {% for message in messages %}
+                <div class="{% if message.tags == 'error' %}alert-error{% else %}alert-info{% endif %}">
+                    {{ message }}
+                </div>
+                {% endfor %}
+            {% endif %}
+
+            <form method="POST" action="{% url 'admin_login' %}">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ next }}">
+
+                <div class="input-group">
+                    <label class="form-label" for="id_username">Admin Username</label>
+                    <input
+                        type="text"
+                        name="username"
+                        id="id_username"
+                        class="login-input"
+                        placeholder="Enter username"
+                        autocomplete="username"
+                        required
+                        autofocus
+                    >
+                </div>
+
+                <div class="input-group">
+                    <label class="form-label" for="id_password">Security Password</label>
+                    <div style="position: relative;">
+                        <input
+                            type="password"
+                            name="password"
+                            id="id_password"
+                            class="login-input"
+                            placeholder="Enter password"
+                            autocomplete="current-password"
+                            required
+                        >
+                        <button type="button" id="togglePasswordBtn" class="toggle-btn" tabindex="-1">
+                            👁 Show
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-submit-login">
+                    Access Admin Portal &rarr;
+                </button>
+            </form>
+
+            <div class="login-footer-links">
+                <a href="{% url 'home' %}">&larr; Back to Public Website</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="{% static 'js/custom_admin.js' %}"></script>
+</body>
+</html>

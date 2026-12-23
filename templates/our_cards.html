@@ -1,0 +1,179 @@
+{% extends 'base.html' %}
+
+{% block title %}Our Wedding Cards Collection | Laxmi Printing Press{% endblock %}
+
+
+{% block content %}
+
+<section class="catalogue-hero">
+    <h1>Our Wedding Cards</h1>
+    <p>Discover beautiful invitations crafted by Laxmi Printing Press for your special day.</p>
+</section>
+
+<section class="catalogue-section">
+
+    <form method="GET" action="{% url 'our_cards' %}" class="catalogue-filters">
+        <input
+            type="search"
+            name="q"
+            placeholder="Search by name, ID or description..."
+            value="{{ search_query }}"
+            aria-label="Search wedding cards"
+        >
+
+        <select name="category" aria-label="Filter by category">
+            <option value="">All Collections</option>
+            {% for cat in categories %}
+                <option value="{{ cat.slug }}"
+                    {% if selected_category == cat.slug or selected_category == cat.name %}selected{% endif %}>
+                    {{ cat.name }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <select name="sort" aria-label="Sort by price">
+            <option value="">Sort by Name</option>
+            <option value="price_low" {% if sort_by == 'price_low' %}selected{% endif %}>
+                Price: Low to High
+            </option>
+            <option value="price_high" {% if sort_by == 'price_high' %}selected{% endif %}>
+                Price: High to Low
+            </option>
+            <option value="newest" {% if sort_by == 'newest' %}selected{% endif %}>
+                Newest First
+            </option>
+        </select>
+
+        <button type="submit" class="filter-btn">Filter</button>
+        <a href="{% url 'our_cards' %}" class="reset-btn">Reset</a>
+    </form>
+
+    <div class="catalogue-results">
+        Showing {{ cards|length }} of {{ total_results }} card{{ total_results|pluralize }} in collection.
+    </div>
+
+    {% if cards %}
+        <div class="catalogue-grid">
+
+            {% for card in cards %}
+                <article class="product-card">
+
+                    <div class="product-image-wrap">
+                        {% if card.display_image_url %}
+                            <img
+                                src="{{ card.display_image_url }}"
+                                alt="{{ card.name }}"
+                                class="product-image protected-image"
+                                draggable="false"
+                                loading="lazy"
+                            >
+                        {% else %}
+                            <div class="product-placeholder">
+                                <span>Laxmi Printing Press</span>
+                            </div>
+                        {% endif %}
+
+                        {% if card.is_available %}
+                            <span class="availability-badge available-badge">
+                                Available
+                            </span>
+                        {% else %}
+                            <span class="availability-badge unavailable-badge">
+                                Unavailable
+                            </span>
+                        {% endif %}
+                    </div>
+
+                    <div class="product-info">
+                        <h2>{{ card.name }}</h2>
+
+                        <div class="product-id">
+                            Card ID: {{ card.card_id }} {% if card.category %}&bull; {{ card.category.name }}{% endif %}
+                        </div>
+
+                        <p class="product-description">
+                            {{ card.description|truncatewords:16 }}
+                        </p>
+
+                        <div class="product-price-row">
+                            <span class="product-price">₹{{ card.price|floatformat:2 }}</span>
+                            <span class="product-price-unit">per card</span>
+                        </div>
+
+                        {% if card.is_available %}
+                            <p class="product-status-text status-available">
+                                &check; Available for enquiry
+                            </p>
+
+                            <div class="product-actions">
+                                <a href="{% url 'card_detail' card.card_id %}" class="view-btn">
+                                    View Details &amp; Enquire
+                                </a>
+                            </div>
+                        {% else %}
+                            <p class="product-status-text status-unavailable">
+                                Currently unavailable
+                            </p>
+
+                            <div class="product-actions">
+                                <button type="button" class="disabled-btn" disabled>
+                                    Out of Stock
+                                </button>
+                                <a href="{% url 'card_detail' card.card_id %}" class="view-btn" style="background:#8f7259; border-color:#8f7259;">
+                                    View Design
+                                </a>
+                            </div>
+                        {% endif %}
+
+                    </div>
+                </article>
+            {% endfor %}
+
+        </div>
+
+        <!-- Pagination Controls -->
+        {% if cards.has_other_pages %}
+        <div class="pagination-wrapper">
+            {% if cards.has_previous %}
+                <a href="?page={{ cards.previous_page_number }}&q={{ search_query }}&category={{ selected_category }}&sort={{ sort_by }}" class="pagination-btn">
+                    &laquo; Previous
+                </a>
+            {% endif %}
+
+            {% for num in cards.paginator.page_range %}
+                {% if cards.number == num %}
+                    <span class="pagination-btn active">{{ num }}</span>
+                {% elif num > cards.number|add:'-3' and num < cards.number|add:'3' %}
+                    <a href="?page={{ num }}&q={{ search_query }}&category={{ selected_category }}&sort={{ sort_by }}" class="pagination-btn">
+                        {{ num }}
+                    </a>
+                {% endif %}
+            {% endfor %}
+
+            {% if cards.has_next %}
+                <a href="?page={{ cards.next_page_number }}&q={{ search_query }}&category={{ selected_category }}&sort={{ sort_by }}" class="pagination-btn">
+                    Next &raquo;
+                </a>
+            {% endif %}
+        </div>
+        {% endif %}
+
+    {% else %}
+        <div class="empty-state">
+            <h2>No Wedding Cards Found</h2>
+            <p>Try another search term or select a different collection.</p>
+            <a href="{% url 'our_cards' %}" class="view-btn" style="display: inline-block; width: auto; padding: 12px 28px; margin-top: 12px;">
+                View All Cards
+            </a>
+        </div>
+    {% endif %}
+
+    <div class="contact-cta">
+        <h2>Need a Custom Wedding Invitation?</h2>
+        <p>Contact Laxmi Printing Press to discuss custom wedding cards, printing and bulk pricing.</p>
+        <a href="{% url 'contact' %}">Contact Us</a>
+    </div>
+
+</section>
+
+{% endblock %}

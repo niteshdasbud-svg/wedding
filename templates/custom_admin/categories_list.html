@@ -1,0 +1,117 @@
+{% extends 'custom_admin/base_admin.html' %}
+
+{% block title %}Manage Collections | Laxmi Printing Press Admin{% endblock %}
+{% block page_title %}Wedding Card Collections{% endblock %}
+
+{% block content %}
+<div class="admin-split-grid">
+    <!-- Categories List -->
+    <div class="admin-panel">
+        <div class="admin-panel-header">
+            <h2 class="admin-panel-title">Existing Collections ({{ categories|length }})</h2>
+        </div>
+
+        <div class="table-responsive">
+            <table class="adm-table">
+                <thead>
+                    <tr>
+                        <th>Category Name</th>
+                        <th>URL Slug</th>
+                        <th>Total Cards</th>
+                        <th>Status</th>
+                        <th style="text-align: right;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for cat in categories %}
+                    <tr>
+                        <td>
+                            <strong>{{ cat.name }}</strong>
+                            {% if cat.description %}
+                            <br><small style="color: #777;">{{ cat.description|truncatewords:8 }}</small>
+                            {% endif %}
+                        </td>
+                        <td><code>{{ cat.slug }}</code></td>
+                        <td>
+                            <span class="badge" style="background: #eef2f7; color: #204060;">
+                                {{ cat.card_count }} cards
+                            </span>
+                        </td>
+                        <td>
+                            {% if cat.is_active %}
+                            <span class="badge badge-active">Active</span>
+                            {% else %}
+                            <span class="badge badge-inactive">Hidden</span>
+                            {% endif %}
+                        </td>
+                        <td style="text-align: right; white-space: nowrap;">
+                            <a href="{% url 'custom_admin_category_edit' cat.id %}" class="adm-btn adm-btn-secondary adm-btn-sm">
+                                Edit
+                            </a>
+                            <form method="POST" action="{% url 'custom_admin_category_delete' cat.id %}" style="display: inline;" onsubmit="return confirm('Delete collection \'{{ cat.name }}\'? Cards under this category will become Uncategorised.');">
+                                {% csrf_token %}
+                                <button type="submit" class="adm-btn adm-btn-danger adm-btn-sm">
+                                    Delete
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" style="text-align: center; padding: 25px; color: #888;">
+                            No collections created yet.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Add Category Form -->
+    <div class="admin-panel">
+        <div class="admin-panel-header">
+            <h2 class="admin-panel-title">+ Add New Collection</h2>
+        </div>
+
+        <div class="admin-panel-body">
+            <form method="POST">
+                {% csrf_token %}
+
+                <div class="adm-form-group">
+                    <label class="adm-form-label" for="id_name">Collection Name *</label>
+                    {{ form.name }}
+                    {% if form.name.errors %}
+                    <small style="color: #dc3545;">{{ form.name.errors.0 }}</small>
+                    {% endif %}
+                </div>
+
+                <div class="adm-form-group">
+                    <label class="adm-form-label" for="id_slug">URL Slug (Optional)</label>
+                    {{ form.slug }}
+                    {% if form.slug.errors %}
+                    <small style="color: #dc3545;">{{ form.slug.errors.0 }}</small>
+                    {% endif %}
+                    <span class="adm-form-help">Auto-generated from name if left empty</span>
+                </div>
+
+                <div class="adm-form-group">
+                    <label class="adm-form-label" for="id_description">Collection Description</label>
+                    {{ form.description }}
+                </div>
+
+                <div class="adm-form-group">
+                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600;">
+                        {{ form.is_active }}
+                        <span>Active on Website</span>
+                    </label>
+                </div>
+
+                <button type="submit" class="adm-btn adm-btn-primary" style="width: 100%; margin-top: 10px;">
+                    Create Collection &rarr;
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

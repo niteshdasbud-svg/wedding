@@ -1,0 +1,224 @@
+{% extends 'custom_admin/base_admin.html' %}
+
+{% block title %}Enquiry #{{ enquiry.enquiry_number }} | Laxmi Printing Press Admin{% endblock %}
+{% block page_title %}Quotation Dossier #{{ enquiry.enquiry_number }}{% endblock %}
+
+{% block extra_css %}
+<style>
+@media print {
+    .admin-sidebar, .admin-topbar, .non-printable, .adm-alerts {
+        display: none !important;
+    }
+    .admin-main-wrap {
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+    .admin-content {
+        padding: 0 !important;
+    }
+    .admin-panel {
+        border: none !important;
+        box-shadow: none !important;
+    }
+    .printable-sheet {
+        display: block !important;
+        width: 100% !important;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="non-printable" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px;">
+    <a href="{% url 'custom_admin_enquiries' %}" class="adm-btn adm-btn-outline">
+        &larr; Back to Pipeline
+    </a>
+
+    <div style="display: flex; gap: 10px;">
+        <a href="{{ whatsapp_outreach_url }}" target="_blank" rel="noopener noreferrer" class="adm-btn adm-btn-success">
+            💬 Message Customer on WhatsApp
+        </a>
+        <button type="button" onclick="window.print()" class="adm-btn adm-btn-secondary">
+            🖨️ Print Quotation Slip
+        </button>
+    </div>
+</div>
+
+<div style="display: grid; grid-template-columns: 2fr 1fr; gap: 24px; align-items: start;">
+    <!-- Main Dossier & Items -->
+    <div class="admin-panel printable-sheet">
+        <div class="admin-panel-header">
+            <div>
+                <span style="font-size: 11px; text-transform: uppercase; color: var(--adm-text-muted); letter-spacing: 0.5px;">Quotation Reference</span>
+                <h2 class="admin-panel-title" style="font-size: 24px; color: var(--adm-burgundy-accent); font-family: 'Cormorant Garamond', Georgia, serif;">
+                    #{{ enquiry.enquiry_number }}
+                </h2>
+            </div>
+            <div>
+                {% if enquiry.status == 'new' %}
+                    <span class="badge badge-new" style="font-size: 13px; padding: 6px 12px;">New Lead</span>
+                {% elif enquiry.status == 'contacted' %}
+                    <span class="badge badge-contacted" style="font-size: 13px; padding: 6px 12px;">Customer Contacted</span>
+                {% elif enquiry.status == 'sample_sent' %}
+                    <span class="badge badge-sample" style="font-size: 13px; padding: 6px 12px;">Sample Sent</span>
+                {% elif enquiry.status == 'quoted' %}
+                    <span class="badge badge-quoted" style="font-size: 13px; padding: 6px 12px;">Quoted</span>
+                {% elif enquiry.status == 'confirmed' %}
+                    <span class="badge badge-confirmed" style="font-size: 13px; padding: 6px 12px;">Order Confirmed</span>
+                {% elif enquiry.status == 'completed' %}
+                    <span class="badge badge-completed" style="font-size: 13px; padding: 6px 12px;">Printing Completed</span>
+                {% else %}
+                    <span class="badge badge-cancelled" style="font-size: 13px; padding: 6px 12px;">Cancelled</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="admin-panel-body">
+            <!-- Customer Information Grid -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; background: #faf6f0; padding: 18px; border-radius: 8px; margin-bottom: 24px; border: 1px solid #ebd9c4;">
+                <div>
+                    <small style="color: #7b6757; text-transform: uppercase; font-size: 11px; font-weight: 600;">Customer</small>
+                    <div style="font-size: 15px; font-weight: 700; color: #2b1f17; margin-top: 2px;">
+                        {{ enquiry.customer_name }}
+                    </div>
+                </div>
+
+                <div>
+                    <small style="color: #7b6757; text-transform: uppercase; font-size: 11px; font-weight: 600;">Phone / WhatsApp</small>
+                    <div style="font-size: 14px; font-weight: 600; color: #2b1f17; margin-top: 2px;">
+                        <a href="tel:{{ enquiry.customer_phone }}" style="color: inherit; text-decoration: none;">
+                            📞 {{ enquiry.customer_phone }}
+                        </a>
+                    </div>
+                </div>
+
+                {% if enquiry.wedding_date %}
+                <div>
+                    <small style="color: #7b6757; text-transform: uppercase; font-size: 11px; font-weight: 600;">Wedding Date</small>
+                    <div style="font-size: 14px; font-weight: 600; color: #2b1f17; margin-top: 2px;">
+                        📅 {{ enquiry.wedding_date|date:"d M Y" }}
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if enquiry.event_city %}
+                <div>
+                    <small style="color: #7b6757; text-transform: uppercase; font-size: 11px; font-weight: 600;">Event / Delivery City</small>
+                    <div style="font-size: 14px; font-weight: 600; color: #2b1f17; margin-top: 2px;">
+                        📍 {{ enquiry.event_city }}
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if enquiry.customer_email %}
+                <div>
+                    <small style="color: #7b6757; text-transform: uppercase; font-size: 11px; font-weight: 600;">Email</small>
+                    <div style="font-size: 13px; color: #2b1f17; margin-top: 2px;">
+                        ✉ {{ enquiry.customer_email }}
+                    </div>
+                </div>
+                {% endif %}
+
+                <div>
+                    <small style="color: #7b6757; text-transform: uppercase; font-size: 11px; font-weight: 600;">Enquiry Submitted</small>
+                    <div style="font-size: 13px; color: #555; margin-top: 2px;">
+                        {{ enquiry.created_at|date:"d M Y, H:i" }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Customer Special Instructions -->
+            {% if enquiry.customer_message %}
+            <div style="background: #fffdf9; border-left: 4px solid #c89d66; padding: 14px 18px; border-radius: 4px; margin-bottom: 24px; font-size: 13px; color: #44352a;">
+                <strong style="display: block; margin-bottom: 4px; color: #875c36;">Customer Instructions &amp; Custom Requests:</strong>
+                {{ enquiry.customer_message }}
+            </div>
+            {% endif %}
+
+            <!-- Itemized Snapshot Table -->
+            <h3 style="font-size: 16px; margin: 0 0 12px; color: var(--adm-text-main);">
+                Selected Wedding Card Specifications
+            </h3>
+
+            <div class="table-responsive">
+                <table class="adm-table">
+                    <thead>
+                        <tr>
+                            <th>Card Code</th>
+                            <th>Card Design Title</th>
+                            <th>Rate Snapshot</th>
+                            <th>Quantity</th>
+                            <th style="text-align: right;">Line Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in enquiry.items.all %}
+                        <tr>
+                            <td>
+                                <strong>#{{ item.card_id_snapshot }}</strong>
+                            </td>
+                            <td>
+                                <strong>{{ item.card_name }}</strong>
+                                {% if item.card %}
+                                <a href="{% url 'custom_admin_card_edit' item.card.card_id %}" class="non-printable" style="font-size: 11px; color: #875c36; margin-left: 8px;">
+                                    (View Catalog &rarr;)
+                                </a>
+                                {% endif %}
+                            </td>
+                            <td>₹{{ item.price_per_card|floatformat:2 }}</td>
+                            <td><strong>{{ item.quantity }}</strong> pcs</td>
+                            <td style="text-align: right; font-weight: 700; color: var(--adm-burgundy-accent);">
+                                ₹{{ item.item_total|floatformat:2 }}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <tr style="background: var(--adm-gold-cream); font-size: 15px; font-weight: 700;">
+                            <td colspan="3">Estimated Product Total ({{ enquiry.total_quantity }} total cards)</td>
+                            <td colspan="2" style="text-align: right; font-size: 22px; color: var(--adm-burgundy-main); font-family: 'Cormorant Garamond', Georgia, serif;">
+                                ₹{{ enquiry.estimated_total|floatformat:2 }}
+                            </td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Status & Staff Notes Side Panel -->
+    <div class="admin-panel non-printable">
+        <div class="admin-panel-header">
+            <h2 class="admin-panel-title">Update Pipeline Stage</h2>
+        </div>
+
+        <div class="admin-panel-body">
+            <form method="POST">
+                {% csrf_token %}
+
+                <div class="adm-form-group">
+                    <label class="adm-form-label" for="id_status">Current Order Stage</label>
+                    {{ form.status }}
+                </div>
+
+                <div class="adm-form-group">
+                    <label class="adm-form-label" for="id_admin_notes">Internal Staff Call Notes</label>
+                    {{ form.admin_notes }}
+                    <span class="adm-form-help">Log phone discussion, sample courier tracking number, custom foil adjustments...</span>
+                </div>
+
+                <button type="submit" class="adm-btn adm-btn-primary" style="width: 100%; margin-top: 8px;">
+                    Save Status &amp; Notes
+                </button>
+            </form>
+
+            <div style="margin-top: 24px; padding-top: 18px; border-top: 1px dashed var(--adm-border);">
+                <h4 style="font-size: 13px; margin: 0 0 10px; color: var(--adm-text-main);">Direct Customer Outreach</h4>
+                <a href="{{ whatsapp_outreach_url }}" target="_blank" rel="noopener noreferrer" class="adm-btn adm-btn-success" style="width: 100%; box-sizing: border-box;">
+                    💬 Open WhatsApp Chat
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

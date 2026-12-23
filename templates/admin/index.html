@@ -1,0 +1,75 @@
+{% extends "admin/index.html" %}
+{% load i18n static cards_admin_tags %}
+
+{% block content %}
+{% get_admin_dashboard_stats as stats %}
+
+<div class="rwc-admin-dashboard" style="margin-bottom: 30px;">
+    <!-- Brand / Welcome Bar -->
+    <div style="background: linear-gradient(135deg, #493226, #2e2019); color: #fffaf3; padding: 22px 24px; border-radius: 10px; margin-bottom: 22px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">
+        <div>
+            <h2 style="margin: 0 0 6px 0; color: #f4d9b6; font-size: 22px; font-weight: 600;">
+                Laxmi Printing Press
+            </h2>
+            <p style="margin: 0; color: #d8c2af; font-size: 13px;">
+                Store Operations, Master Artwork Storage & Customer Enquiry Pipeline
+            </p>
+        </div>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <a href="{% url 'admin:cards_weddingcard_add' %}" style="display: inline-block; padding: 9px 16px; background: #c59b6d; color: #2c1809; text-decoration: none; border-radius: 6px; font-size: 13px; font-weight: 700;">
+                + Add Wedding Card
+            </a>
+            <a href="{% url 'home' %}" target="_blank" style="display: inline-block; padding: 9px 16px; background: rgba(255,255,255,0.12); color: #fff; text-decoration: none; border-radius: 6px; font-size: 13px; font-weight: 600; border: 1px solid rgba(255,255,255,0.2);">
+                View Public Website &rarr;
+            </a>
+        </div>
+    </div>
+
+    <!-- KPI Metric Cards Grid -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 25px;">
+        <!-- Total Cards -->
+        <div style="background: #ffffff; border: 1px solid #e1d5c7; border-radius: 8px; padding: 18px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); border-left: 4px solid #69472f;">
+            <div style="color: #7b6555; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">Wedding Cards</div>
+            <div style="font-size: 28px; font-weight: 700; color: #392415; margin: 6px 0;">{{ stats.total_cards }}</div>
+            <div style="font-size: 12px; color: #28a745; font-weight: 600;">{{ stats.available_cards }} Active in Catalog</div>
+        </div>
+
+        <!-- Total Enquiries -->
+        <div style="background: #ffffff; border: 1px solid #e1d5c7; border-radius: 8px; padding: 18px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); border-left: 4px solid #17a2b8;">
+            <div style="color: #7b6555; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">Total Enquiries</div>
+            <div style="font-size: 28px; font-weight: 700; color: #17a2b8; margin: 6px 0;">{{ stats.total_enquiries }}</div>
+            <div style="font-size: 12px; color: #666;">Formal quotation requests</div>
+        </div>
+
+        <!-- Pending New Leads -->
+        <div style="background: #ffffff; border: 1px solid #e1d5c7; border-radius: 8px; padding: 18px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); border-left: 4px solid #dc3545;">
+            <div style="color: #7b6555; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">New Leads</div>
+            <div style="font-size: 28px; font-weight: 700; color: #dc3545; margin: 6px 0;">{{ stats.new_enquiries }}</div>
+            <div style="font-size: 12px; color: #dc3545; font-weight: 600;">Pending staff call</div>
+        </div>
+
+        <!-- Confirmed / Completed -->
+        <div style="background: #ffffff; border: 1px solid #e1d5c7; border-radius: 8px; padding: 18px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); border-left: 4px solid #28a745;">
+            <div style="color: #7b6555; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">Confirmed Orders</div>
+            <div style="font-size: 28px; font-weight: 700; color: #28a745; margin: 6px 0;">{{ stats.confirmed_orders }}</div>
+            <div style="font-size: 12px; color: #666;">Converted weddings</div>
+        </div>
+
+        <!-- Pipeline Estimated Value -->
+        <div style="background: #ffffff; border: 1px solid #e1d5c7; border-radius: 8px; padding: 18px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); border-left: 4px solid #ffc107;">
+            <div style="color: #7b6555; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">Estimated Pipeline</div>
+            <div style="font-size: 24px; font-weight: 700; color: #856404; margin: 6px 0;">₹{{ stats.pipeline_sum|floatformat:2 }}</div>
+            <div style="font-size: 12px; color: #666;">Customer quote value</div>
+        </div>
+
+        <!-- Contact Messages -->
+        <div style="background: #ffffff; border: 1px solid #e1d5c7; border-radius: 8px; padding: 18px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); border-left: 4px solid #6f42c1;">
+            <div style="color: #7b6555; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">Contact Messages</div>
+            <div style="font-size: 28px; font-weight: 700; color: #6f42c1; margin: 6px 0;">{{ stats.pending_contact }}</div>
+            <div style="font-size: 12px; color: #666;">General enquiries pending</div>
+        </div>
+    </div>
+</div>
+
+{{ block.super }}
+{% endblock %}

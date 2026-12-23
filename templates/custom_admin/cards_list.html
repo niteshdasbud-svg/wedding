@@ -1,0 +1,175 @@
+{% extends 'custom_admin/base_admin.html' %}
+
+{% block title %}Manage Wedding Cards | Laxmi Printing Press Admin{% endblock %}
+{% block page_title %}Wedding Cards Catalog{% endblock %}
+
+{% block content %}
+<div class="admin-panel">
+    <div class="admin-panel-header">
+        <h2 class="admin-panel-title">All Wedding Cards ({{ total_count }})</h2>
+        <a href="{% url 'custom_admin_card_add' %}" class="adm-btn adm-btn-primary">
+            + Add New Wedding Card
+        </a>
+    </div>
+
+    <div class="admin-panel-body" style="padding-bottom: 0;">
+        <!-- Search & Filter Form -->
+        <form method="GET" class="filter-bar">
+            <div class="filter-group">
+                <input
+                    type="search"
+                    name="q"
+                    class="search-input"
+                    placeholder="Search card ID, name, keywords..."
+                    value="{{ search_query }}"
+                >
+
+                <select name="category" class="filter-select">
+                    <option value="">All Collections</option>
+                    {% for cat in categories %}
+                    <option value="{{ cat.slug }}" {% if selected_category == cat.slug %}selected{% endif %}>
+                        {{ cat.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+
+                <select name="stock" class="filter-select">
+                    <option value="">All Availability</option>
+                    <option value="available" {% if selected_stock == 'available' %}selected{% endif %}>In Stock / Available</option>
+                    <option value="unavailable" {% if selected_stock == 'unavailable' %}selected{% endif %}>Out of Stock</option>
+                </select>
+
+                <button type="submit" class="adm-btn adm-btn-secondary">Filter</button>
+                <a href="{% url 'custom_admin_cards' %}" class="adm-btn adm-btn-outline">Reset</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Cards Table -->
+    <div class="table-responsive">
+        <table class="adm-table">
+            <thead>
+                <tr>
+                    <th>Artwork Preview</th>
+                    <th>Card Code</th>
+                    <th>Card Title</th>
+                    <th>Collection</th>
+                    <th>Unit Rate</th>
+                    <th>Stock Status</th>
+                    <th>Watermark Stamp</th>
+                    <th>Print Master</th>
+                    <th style="text-align: right;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for card in cards %}
+                <tr>
+                    <td>
+                        {% if card.display_image_url %}
+                        <img
+                            src="{{ card.display_image_url }}"
+                            alt="{{ card.name }}"
+                            style="width: 60px; height: 42px; object-fit: cover; border-radius: 6px; border: 1px solid #d9cbbe;"
+                        >
+                        {% else %}
+                        <div style="width: 60px; height: 42px; background: #eee; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 10px; color: #888;">
+                            No Image
+                        </div>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <strong style="color: var(--adm-burgundy-accent);">#{{ card.card_id }}</strong>
+                    </td>
+                    <td>
+                        <strong>{{ card.name }}</strong>
+                    </td>
+                    <td>
+                        {% if card.category %}
+                        <span class="badge" style="background: var(--adm-gold-cream); color: var(--adm-burgundy-accent); border: 1px solid var(--adm-gold-border);">{{ card.category.name }}</span>
+                        {% else %}
+                        <span style="color: #999;">Uncategorised</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <strong style="color: var(--adm-burgundy-main); font-size: 15px;">₹{{ card.price|floatformat:2 }}</strong>
+                    </td>
+                    <td>
+                        <form method="POST" action="{% url 'custom_admin_card_toggle' card.card_id %}" style="display: inline;">
+                            {% csrf_token %}
+                            {% if card.is_available %}
+                            <button type="submit" class="badge badge-active" style="border: none; cursor: pointer;" title="Click to toggle out-of-stock">
+                                &check; Available
+                            </button>
+                            {% else %}
+                            <button type="submit" class="badge badge-inactive" style="border: none; cursor: pointer;" title="Click to mark available">
+                                &times; Out of Stock
+                            </button>
+                            {% endif %}
+                        </form>
+                    </td>
+                    <td>
+                        {% if card.watermarked_image %}
+                        <span style="color: #198754; font-size: 11px; font-weight: 600;">Laxmi Protected</span>
+                        {% else %}
+                        <form method="POST" action="{% url 'custom_admin_card_watermark' card.card_id %}" style="display: inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="adm-btn adm-btn-outline adm-btn-sm" style="font-size: 10px; padding: 2px 6px;">
+                                Generate
+                            </button>
+                        </form>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if card.image %}
+                        <a href="{% url 'download_original_image' card.card_id %}" class="adm-btn adm-btn-outline adm-btn-sm" style="font-size: 11px;">
+                            📥 Download
+                        </a>
+                        {% else %}
+                        <span style="color: #aaa; font-size: 11px;">-</span>
+                        {% endif %}
+                    </td>
+                    <td style="text-align: right; white-space: nowrap;">
+                        <a href="{% url 'custom_admin_card_edit' card.card_id %}" class="adm-btn adm-btn-secondary adm-btn-sm">
+                            Edit
+                        </a>
+                        <form method="POST" action="{% url 'custom_admin_card_delete' card.card_id %}" style="display: inline;" onsubmit="return confirm('Are you sure you want to delete Wedding Card #{{ card.card_id }}?');">
+                            {% csrf_token %}
+                            <button type="submit" class="adm-btn adm-btn-danger adm-btn-sm">
+                                Delete
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="9" style="text-align: center; padding: 35px; color: #888;">
+                        No wedding cards found matching your filter criteria.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    {% if cards.has_other_pages %}
+    <div style="padding: 20px; display: flex; justify-content: center; gap: 8px;">
+        {% if cards.has_previous %}
+        <a href="?page={{ cards.previous_page_number }}&q={{ search_query }}&category={{ selected_category }}&stock={{ selected_stock }}" class="adm-btn adm-btn-outline adm-btn-sm">&laquo; Prev</a>
+        {% endif %}
+
+        {% for num in cards.paginator.page_range %}
+            {% if cards.number == num %}
+            <span class="adm-btn adm-btn-primary adm-btn-sm">{{ num }}</span>
+            {% elif num > cards.number|add:'-3' and num < cards.number|add:'3' %}
+            <a href="?page={{ num }}&q={{ search_query }}&category={{ selected_category }}&stock={{ selected_stock }}" class="adm-btn adm-btn-outline adm-btn-sm">{{ num }}</a>
+            {% endif %}
+        {% endfor %}
+
+        {% if cards.has_next %}
+        <a href="?page={{ cards.next_page_number }}&q={{ search_query }}&category={{ selected_category }}&stock={{ selected_stock }}" class="adm-btn adm-btn-outline adm-btn-sm">Next &raquo;</a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

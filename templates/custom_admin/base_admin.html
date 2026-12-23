@@ -1,0 +1,107 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Laxmi Printing Press — Admin Portal{% endblock %}</title>
+    <link rel="icon" type="image/svg+xml" href="{% url 'favicon' %}">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{% static 'css/custom_admin.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="admin-body">
+
+    <!-- SIDEBAR -->
+    <aside class="admin-sidebar">
+        <div class="sidebar-header">
+            <a href="{% url 'custom_admin_dashboard' %}" class="sidebar-brand">
+                <span>👑</span>
+                <span>Laxmi Printing Press</span>
+            </a>
+            <div class="sidebar-subbrand">Laxmi Printing Press Portal</div>
+        </div>
+
+        <ul class="sidebar-menu">
+            <li class="menu-item">
+                <a href="{% url 'custom_admin_dashboard' %}" class="menu-link {% if request.resolver_match.url_name == 'custom_admin_dashboard' %}active{% endif %}">
+                    <span>📊</span>
+                    <span>Dashboard</span>
+                </a>
+            </li>
+            <li class="menu-item">
+                <a href="{% url 'custom_admin_enquiries' %}" class="menu-link {% if 'enquir' in request.resolver_match.url_name %}active{% endif %}">
+                    <span>📋</span>
+                    <span>Enquiries Pipeline</span>
+                </a>
+            </li>
+            <li class="menu-item">
+                <a href="{% url 'custom_admin_cards' %}" class="menu-link {% if 'card' in request.resolver_match.url_name %}active{% endif %}">
+                    <span>💌</span>
+                    <span>Wedding Cards</span>
+                </a>
+            </li>
+            <li class="menu-item">
+                <a href="{% url 'custom_admin_categories' %}" class="menu-link {% if 'categor' in request.resolver_match.url_name %}active{% endif %}">
+                    <span>🏷️</span>
+                    <span>Collections</span>
+                </a>
+            </li>
+            <li class="menu-item">
+                <a href="{% url 'custom_admin_contacts' %}" class="menu-link {% if 'contact' in request.resolver_match.url_name %}active{% endif %}">
+                    <span>💬</span>
+                    <span>Customer Messages</span>
+                </a>
+            </li>
+        </ul>
+
+        <div class="sidebar-footer">
+            <div class="admin-user-info">
+                <small>Logged in as</small>
+                <strong>{{ request.user.username }}</strong>
+            </div>
+            <a href="{% url 'admin_logout' %}" class="logout-btn" title="Log out">Logout</a>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT AREA -->
+    <div class="admin-main-wrap">
+        <header class="admin-topbar">
+            <div style="display: flex; align-items: center; gap: 14px;">
+                <button type="button" id="sidebarToggleBtn" class="sidebar-toggle-btn" aria-label="Toggle navigation">
+                    ☰
+                </button>
+                <h1 class="topbar-title">{% block page_title %}Dashboard{% endblock %}</h1>
+            </div>
+
+            <div class="topbar-actions">
+                <a href="{% url 'home' %}" target="_blank" class="btn-view-store">
+                    View Public Storefront ↗
+                </a>
+            </div>
+        </header>
+
+        <main class="admin-content">
+            <!-- Toast / Flash alerts -->
+            {% if messages %}
+            <div class="admin-alerts">
+                {% for message in messages %}
+                <div class="admin-alert {% if message.tags == 'success' %}admin-alert-success{% elif message.tags == 'error' %}admin-alert-error{% elif message.tags == 'warning' %}admin-alert-warning{% else %}admin-alert-info{% endif %}">
+                    <span>{{ message }}</span>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <script src="{% static 'js/custom_admin.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

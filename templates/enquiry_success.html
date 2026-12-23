@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Enquiry Received #{{ enquiry.enquiry_number }} | Laxmi Printing Press{% endblock %}
+
+
+{% block content %}
+<main class="enquiry-success-page">
+    <div class="success-card">
+        <!-- Hero Header -->
+        <div class="success-hero">
+            <div class="success-badge-icon" aria-hidden="true">&#10003;</div>
+            <h1>Quotation Request Received!</h1>
+            <p>
+                Thank you, <strong>{{ enquiry.customer_name }}</strong>. Your wedding card enquiry has been securely registered in our system.
+            </p>
+            <div class="enquiry-reference-pill">
+                REF: {{ enquiry.enquiry_number }}
+            </div>
+        </div>
+
+        <div class="success-body">
+            <!-- Customer & Event Details -->
+            <div class="enquiry-details-grid">
+                <div class="enquiry-meta-item">
+                    <small>Customer Name</small>
+                    <strong>{{ enquiry.customer_name }}</strong>
+                </div>
+                <div class="enquiry-meta-item">
+                    <small>Contact / WhatsApp</small>
+                    <strong>{{ enquiry.customer_phone }}</strong>
+                </div>
+                {% if enquiry.wedding_date %}
+                <div class="enquiry-meta-item">
+                    <small>Wedding Date</small>
+                    <strong>{{ enquiry.wedding_date|date:"d M Y" }}</strong>
+                </div>
+                {% endif %}
+                {% if enquiry.event_city %}
+                <div class="enquiry-meta-item">
+                    <small>Destination / City</small>
+                    <strong>{{ enquiry.event_city }}</strong>
+                </div>
+                {% endif %}
+                <div class="enquiry-meta-item">
+                    <small>Status</small>
+                    <strong style="color: #c5822e;">{{ enquiry.get_status_display }}</strong>
+                </div>
+            </div>
+
+            <!-- Ordered Items Table -->
+            <h3 style="margin: 0 0 14px; color: #493226; font-size: 17px;">Selected Card Specifications</h3>
+            <div style="overflow-x: auto;">
+                <table class="items-table">
+                    <thead>
+                        <tr>
+                            <th>Card Design</th>
+                            <th>Code</th>
+                            <th>Unit Rate</th>
+                            <th>Qty</th>
+                            <th style="text-align: right;">Subtotal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in enquiry.items.all %}
+                        <tr>
+                            <td>
+                                <strong>{{ item.card_name }}</strong>
+                            </td>
+                            <td>{{ item.card_id_snapshot }}</td>
+                            <td>₹{{ item.price_per_card }}</td>
+                            <td>{{ item.quantity }} pcs</td>
+                            <td style="text-align: right; font-weight: 600;">₹{{ item.item_total }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <tr class="items-total-row">
+                            <td colspan="3">Estimated Product Total ({{ enquiry.total_quantity }} cards)</td>
+                            <td colspan="2" style="text-align: right; font-size: 18px; color: #69472f;">
+                                ₹{{ enquiry.estimated_total|floatformat:2 }}
+                            </td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+
+            {% if enquiry.customer_message %}
+            <div style="margin-bottom: 25px; padding: 14px 18px; background: #faf4ec; border-left: 3px solid #c59b6d; border-radius: 4px; font-size: 13px; color: #5c4737;">
+                <strong>Special Requirements:</strong> {{ enquiry.customer_message }}
+            </div>
+            {% endif %}
+
+            <!-- Next Steps -->
+            <div class="next-steps-box">
+                <h3>Next Steps with Laxmi Printing Press</h3>
+                <ul>
+                    <li>Our team has received this enquiry and is checking card paper stock and custom foil options.</li>
+                    <li>For fastest sample kits, digital font proofs and bulk discount confirmation, click the button below to message us directly on WhatsApp with your enquiry reference number.</li>
+                    <li>If you prefer a phone call, our printing consultant will reach out to <strong>{{ enquiry.customer_phone }}</strong>.</li>
+                </ul>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="action-buttons">
+                <a href="{{ whatsapp_url }}" target="_blank" rel="noopener noreferrer" class="btn-whatsapp-large">
+                    <span>&#128172;</span> Continue to WhatsApp with Reference #{{ enquiry.enquiry_number }}
+                </a>
+
+                <div class="secondary-actions">
+                    <a href="{% url 'track_enquiry' %}?ref={{ enquiry.enquiry_number }}" class="btn-call">
+                        Track Enquiry Status
+                    </a>
+                    <a href="tel:{{ business_phone }}" class="btn-call">
+                        &#9742; Call Us ({{ business_phone }})
+                    </a>
+                    <a href="{% url 'our_cards' %}" class="btn-catalog">
+                        Explore More Cards &rarr;
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+{% endblock %}

@@ -1,0 +1,199 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ card.name }} | Laxmi Printing Press{% endblock %}
+
+
+{% block content %}
+
+<section class="detail-page">
+
+    <a href="{% url 'our_cards' %}" class="detail-back">
+        &larr; Back to All Wedding Cards
+    </a>
+
+    <div class="detail-layout">
+
+        <div class="detail-image-wrap {% if card.display_image_url %}is-zoomable{% endif %}" {% if card.display_image_url %}id="detailImageTrigger" title="Click to zoom preview"{% endif %}>
+            {% if card.display_image_url %}
+            <img src="{{ card.display_image_url }}" alt="{{ card.name }}" class="detail-image protected-image"
+                draggable="false">
+            <span class="detail-zoom-hint">Click to Zoom</span>
+            {% else %}
+            <div class="detail-placeholder">
+                <p>Laxmi Printing Press</p>
+                <p>{{ card.name }}</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="detail-information">
+
+            <span class="detail-category">
+                {{ card.category_name }}
+            </span>
+
+            <h1 class="detail-title">{{ card.name }}</h1>
+
+            <div class="detail-id">
+                Card ID: {{ card.card_id }}
+            </div>
+
+            {% if card.is_available %}
+            <span class="availability-status status-available">
+                ✓ Available
+            </span>
+            {% else %}
+            <span class="availability-status status-unavailable">
+                Currently Unavailable
+            </span>
+            {% endif %}
+
+            <div class="detail-price">
+                ₹{{ card.price|floatformat:2 }}
+            </div>
+
+            <h3>Card Description</h3>
+            <p class="detail-description">{{ card.description }}</p>
+
+            <div class="detail-actions">
+
+                {% if card.is_available %}
+
+                <form method="POST" action="{% url 'add_to_cart' card.card_id %}">
+                    {% csrf_token %}
+
+                    <label for="quantity" class="quantity-label">
+                        Quantity (Bulk Cards)
+                    </label>
+
+                    <div class="qty-presets" aria-label="Quick quantity presets">
+                        <button type="button" class="qty-preset-btn" data-qty="50">50</button>
+                        <button type="button" class="qty-preset-btn is-active" data-qty="100">100</button>
+                        <button type="button" class="qty-preset-btn" data-qty="200">200</button>
+                        <button type="button" class="qty-preset-btn" data-qty="300">300</button>
+                        <button type="button" class="qty-preset-btn" data-qty="500">500</button>
+                    </div>
+
+                    <input type="number" id="quantity" name="quantity" class="quantity-input" value="100" min="1"
+                        max="100000" required>
+
+                    <small class="qty-hint">Tip: Most wedding orders start from 100 cards.</small>
+
+                    <br>
+
+                    <button type="submit" class="detail-button">
+                        Add to Enquiry Cart
+                    </button>
+                </form>
+
+                {% else %}
+
+                <div class="unavailable-notice">
+                    This wedding card is currently unavailable and
+                    cannot be added to your Enquiry Cart.
+                </div>
+
+                {% endif %}
+
+                <a href="{% url 'our_cards' %}" class="detail-button">
+                    Explore More Cards
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    {% if related_cards %}
+    <div class="detail-related">
+        <div class="home-category-heading">
+            <div>
+                <h2>Related Wedding Cards</h2>
+                <p>More designs from the {{ card.category_name }} collection.</p>
+            </div>
+            {% if card.category %}
+            <a href="{% url 'our_cards' %}?category={{ card.category.slug }}">View All →</a>
+            {% endif %}
+        </div>
+
+        <div class="detail-related-grid">
+            {% for rel in related_cards %}
+            <article class="home-wedding-card">
+                <a href="{% url 'card_detail' rel.card_id %}" style="text-decoration:none;color:inherit;">
+                    <div class="home-card-image">
+                        {% if rel.display_image_url %}
+                        <img src="{{ rel.display_image_url }}" alt="{{ rel.name }}" class="protected-image"
+                            draggable="false" loading="lazy">
+                        {% else %}
+                        <div class="home-card-placeholder">{{ rel.name }}</div>
+                        {% endif %}
+                    </div>
+                </a>
+                <div class="home-card-info">
+                    <div class="home-card-category">{{ rel.category_name }}</div>
+                    <h3>{{ rel.name }}</h3>
+                    <div class="home-card-price">₹{{ rel.price|floatformat:2 }}</div>
+                    <a class="home-card-link" href="{% url 'card_detail' rel.card_id %}">View Details →</a>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+</section>
+
+{% if card.display_image_url %}
+<div id="imageLightbox" class="lightbox-modal" role="dialog" aria-modal="true" aria-label="Card preview zoom" hidden>
+    <button type="button" id="lightboxClose" class="lightbox-close" aria-label="Close zoom">&times;</button>
+    <div class="lightbox-content">
+        <img src="{{ card.display_image_url }}" alt="{{ card.name }}" class="protected-image" draggable="false">
+    </div>
+</div>
+{% endif %}
+
+<script>
+    (function () {
+        const qtyInput = document.getElementById('quantity');
+        const presetBtns = document.querySelectorAll('.qty-preset-btn');
+        if (qtyInput && presetBtns.length) {
+            presetBtns.forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    qtyInput.value = this.getAttribute('data-qty');
+                    presetBtns.forEach(function (b) { b.classList.remove('is-active'); });
+                    this.classList.add('is-active');
+                });
+            });
+            qtyInput.addEventListener('input', function () {
+                presetBtns.forEach(function (b) {
+                    b.classList.toggle('is-active', b.getAttribute('data-qty') === qtyInput.value);
+                });
+            });
+        }
+
+        const trigger = document.getElementById('detailImageTrigger');
+        const lightbox = document.getElementById('imageLightbox');
+        const closeBtn = document.getElementById('lightboxClose');
+        if (trigger && lightbox) {
+            function openLightbox() {
+                lightbox.hidden = false;
+                document.body.style.overflow = 'hidden';
+            }
+            function closeLightbox() {
+                lightbox.hidden = true;
+                document.body.style.overflow = '';
+            }
+            trigger.addEventListener('click', openLightbox);
+            if (closeBtn) closeBtn.addEventListener('click', closeLightbox);
+            lightbox.addEventListener('click', function (e) {
+                if (e.target === lightbox) closeLightbox();
+            });
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && !lightbox.hidden) closeLightbox();
+            });
+        }
+    })();
+</script>
+
+{% endblock %}
