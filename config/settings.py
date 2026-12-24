@@ -1,3 +1,4 @@
+
 """
 Django settings for config project.
 
@@ -16,38 +17,45 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # ========================================================
 # ENVIRONMENT VARIABLES LOADER (.env)
 # ========================================================
+
 def load_env_file(env_path):
     """
-    Pure Python .env parser: reads key=value pairs into os.environ.
-    Avoids requiring third-party libraries for basic configuration.
+    Pure Python .env parser.
     """
     if not env_path.exists():
         return
+
     try:
         with open(env_path, 'r', encoding='utf-8') as f:
             for line in f:
                 line = line.strip()
+
                 if not line or line.startswith('#'):
                     continue
+
                 if '=' in line:
                     key, val = line.split('=', 1)
                     key = key.strip()
                     val = val.strip().strip("'\"")
-                    # Set in os.environ only if not already set by system
+
                     if key and key not in os.environ:
                         os.environ[key] = val
+
     except Exception as exc:
         print(f"Warning: Could not read .env file: {exc}")
+
 
 # Load .env from project root
 load_env_file(BASE_DIR / '.env')
 
 
 def env_bool(name, default=False):
-    """Helper to parse boolean values safely from environment variables."""
+    """Helper to parse boolean values safely."""
     val = os.environ.get(name)
+
     if val is None:
         return default
+
     return val.strip().lower() in ('true', '1', 'yes', 'on')
 
 
@@ -55,35 +63,46 @@ def env_bool(name, default=False):
 # CORE SECURITY SETTINGS
 # ========================================================
 
-# DEBUG: False in production, True only for local development
-DEBUG = env_bool('DJANGO_DEBUG', default=True)
+IS_VERCEL = bool(os.environ.get('VERCEL'))
 
-# SECRET_KEY: Loaded strictly from environment variable
+# DEBUG is automatically False on Vercel unless explicitly enabled.
+DEBUG = env_bool('DJANGO_DEBUG', default=not IS_VERCEL)
+
 SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY')
+
 if not SECRET_KEY:
     if DEBUG:
-        # Development fallback (only used if .env is missing locally)
         SECRET_KEY = 'django-insecure-dev-only-fallback-key-please-create-dotenv-file'
     else:
         raise ImproperlyConfigured(
-            "CRITICAL: DJANGO_SECRET_KEY environment variable is missing in production!"
+            "CRITICAL: DJANGO_SECRET_KEY environment variable is missing!"
         )
 
-# ALLOWED_HOSTS: Comma-separated list from environment
-raw_hosts = os.environ.get('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1,testserver')
-ALLOWED_HOSTS = [h.strip() for h in raw_hosts.split(',') if h.strip()]
+# ALLOWED_HOSTS
+raw_hosts = os.environ.get(
+    'DJANGO_ALLOWED_HOSTS',
+    'localhost,127.0.0.1,testserver,.vercel.app'
+)
 
-# CSRF Trusted Origins (needed for POST forms on reverse proxies / HTTPS)
+ALLOWED_HOSTS = [
+    h.strip() for h in raw_hosts.split(',') if h.strip()
+]
+
+# CSRF Trusted Origins
 raw_csrf_origins = os.environ.get(
     'DJANGO_CSRF_TRUSTED_ORIGINS',
-    'http://localhost:8000,http://127.0.0.1:8000'
+    'http://localhost:8000,http://127.0.0.1:8000,https://*.vercel.app'
 )
-CSRF_TRUSTED_ORIGINS = [o.strip() for o in raw_csrf_origins.split(',') if o.strip()]
+
+CSRF_TRUSTED_ORIGINS = [
+    o.strip() for o in raw_csrf_origins.split(',') if o.strip()
+]
 
 
 # ========================================================
 # APPLICATION DEFINITION
 # ========================================================
+
 INSTALLED_APPS = [
     'django.contrib.admin',
     'django.contrib.auth',
@@ -96,14 +115,14 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
-    'config.middleware.SecurityHeadersMiddleware',  # Custom CSP & Permissions-Policy
+    'config.middleware.SecurityHeadersMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
-    'config.middleware.ClientAdminRedirectMiddleware',  # Redirects logged-in clients away from admin to home
+    'config.middleware.ClientAdminRedirectMiddleware',
 ]
 
 ROOT_URLCONF = 'config.urls'
@@ -127,9 +146,11 @@ TEMPLATES = [
 WSGI_APPLICATION = 'config.wsgi.application'
 ASGI_APPLICATION = 'config.asgi.application'
 
+
 # ========================================================
 # AUTHENTICATION & LOGIN ROUTING
 # ========================================================
+
 LOGIN_URL = 'admin_login'
 LOGIN_REDIRECT_URL = 'custom_admin_dashboard'
 LOGOUT_REDIRECT_URL = 'home'
@@ -138,6 +159,7 @@ LOGOUT_REDIRECT_URL = 'home'
 # ========================================================
 # DATABASE CONFIGURATION
 # ========================================================
+
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
@@ -149,13 +171,14 @@ DATABASES = {
 # ========================================================
 # PASSWORD VALIDATION
 # ========================================================
+
 AUTH_PASSWORD_VALIDATORS = [
     {
         'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',
     },
     {
         'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator',
-        'OPTIONS': {'min_length': 10},  # Upgraded to 10 for stronger admin security
+        'OPTIONS': {'min_length': 10},
     },
     {
         'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator',
@@ -169,44 +192,80 @@ AUTH_PASSWORD_VALIDATORS = [
 # ========================================================
 # COOKIE & SESSION SECURITY
 # ========================================================
-# Session Cookie
-SESSION_COOKIE_HTTPONLY = True          # Prevent JavaScript from reading session ID
-SESSION_COOKIE_SAMESITE = 'Lax'         # Mitigate CSRF on cross-site requests
-SESSION_COOKIE_AGE = 604800             # 7 days in seconds
-SESSION_EXPIRE_AT_BROWSER_CLOSE = env_bool('SESSION_EXPIRE_AT_BROWSER_CLOSE', default=False)
 
-# CSRF Cookie
-CSRF_COOKIE_HTTPONLY = True             # Protect CSRF token cookie from client JS access
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = 'Lax'
+SESSION_COOKIE_AGE = 604800
+
+SESSION_EXPIRE_AT_BROWSER_CLOSE = env_bool(
+    'SESSION_EXPIRE_AT_BROWSER_CLOSE',
+    default=False
+)
+
+CSRF_COOKIE_HTTPONLY = True
 CSRF_COOKIE_SAMESITE = 'Lax'
 
 
 # ========================================================
 # HTTP SECURITY HEADERS & SSL REDIRECTS
 # ========================================================
+
 SECURE_BROWSER_XSS_FILTER = True
 SECURE_CONTENT_TYPE_NOSNIFF = True
 X_FRAME_OPTIONS = 'DENY'
 SECURE_REFERRER_POLICY = 'strict-origin-when-cross-origin'
 
 if not DEBUG:
-    # Production SSL Settings (Active HTTPS certificate required)
-    SESSION_COOKIE_SECURE = env_bool('SESSION_COOKIE_SECURE', default=True)
-    CSRF_COOKIE_SECURE = env_bool('CSRF_COOKIE_SECURE', default=True)
-    SECURE_SSL_REDIRECT = env_bool('SECURE_SSL_REDIRECT', default=True)
-    SECURE_HSTS_SECONDS = int(os.environ.get('SECURE_HSTS_SECONDS', 31536000))
+
+    SESSION_COOKIE_SECURE = env_bool(
+        'SESSION_COOKIE_SECURE',
+        default=True
+    )
+
+    CSRF_COOKIE_SECURE = env_bool(
+        'CSRF_COOKIE_SECURE',
+        default=True
+    )
+
+    SECURE_SSL_REDIRECT = env_bool(
+        'SECURE_SSL_REDIRECT',
+        default=True
+    )
+
+    SECURE_HSTS_SECONDS = int(
+        os.environ.get('SECURE_HSTS_SECONDS', 31536000)
+    )
+
     SECURE_HSTS_INCLUDE_SUBDOMAINS = env_bool(
         'SECURE_HSTS_INCLUDE_SUBDOMAINS',
         default=True
     )
-    SECURE_HSTS_PRELOAD = env_bool('SECURE_HSTS_PRELOAD', default=True)
+
+    SECURE_HSTS_PRELOAD = env_bool(
+        'SECURE_HSTS_PRELOAD',
+        default=True
+    )
+
     if env_bool('DJANGO_BEHIND_PROXY', default=True):
-        SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+        SECURE_PROXY_SSL_HEADER = (
+            'HTTP_X_FORWARDED_PROTO',
+            'https'
+        )
     else:
         SECURE_PROXY_SSL_HEADER = None
+
 else:
-    # Local Development Settings (Allow plain HTTP on localhost)
-    SESSION_COOKIE_SECURE = env_bool('SESSION_COOKIE_SECURE', default=False)
-    CSRF_COOKIE_SECURE = env_bool('CSRF_COOKIE_SECURE', default=False)
+
+    SESSION_COOKIE_SECURE = env_bool(
+        'SESSION_COOKIE_SECURE',
+        default=False
+    )
+
+    CSRF_COOKIE_SECURE = env_bool(
+        'CSRF_COOKIE_SECURE',
+        default=False
+    )
+
     SECURE_SSL_REDIRECT = False
     SECURE_HSTS_SECONDS = 0
     SECURE_HSTS_INCLUDE_SUBDOMAINS = False
@@ -215,44 +274,45 @@ else:
 
 
 # ========================================================
-# LOGGING CONFIGURATION
+# LOGGING CONFIGURATION - VERCEL COMPATIBLE
 # ========================================================
-LOGS_DIR = BASE_DIR / 'logs'
-LOGS_DIR.mkdir(exist_ok=True)
+
+# Vercel has a read-only filesystem.
+# Therefore, use console logging instead of FileHandler.
 
 LOGGING = {
     'version': 1,
     'disable_existing_loggers': False,
+
     'formatters': {
         'verbose': {
             'format': '[{asctime}] {levelname} {name} {module}:{lineno} {message}',
             'style': '{',
         },
+
         'simple': {
             'format': '{levelname} {message}',
             'style': '{',
         },
     },
+
     'handlers': {
         'console': {
+            'level': 'INFO',
             'class': 'logging.StreamHandler',
             'formatter': 'simple',
         },
-        'security_file': {
-            'level': 'INFO',
-            'class': 'logging.FileHandler',
-            'filename': LOGS_DIR / 'security.log',
-            'formatter': 'verbose',
-        },
     },
+
     'loggers': {
         'django.security': {
-            'handlers': ['console', 'security_file'],
+            'handlers': ['console'],
             'level': 'INFO',
             'propagate': False,
         },
+
         'django.request': {
-            'handlers': ['console', 'security_file'],
+            'handlers': ['console'],
             'level': 'ERROR',
             'propagate': False,
         },
@@ -263,6 +323,7 @@ LOGGING = {
 # ========================================================
 # INTERNATIONALIZATION
 # ========================================================
+
 LANGUAGE_CODE = 'en-us'
 TIME_ZONE = 'Asia/Kolkata'
 USE_I18N = True
@@ -272,10 +333,13 @@ USE_TZ = True
 # ========================================================
 # STATIC & MEDIA FILES
 # ========================================================
+
 STATIC_URL = 'static/'
+
 STATICFILES_DIRS = [
     BASE_DIR / 'static',
 ]
+
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 MEDIA_URL = 'media/'
@@ -283,33 +347,85 @@ MEDIA_ROOT = BASE_DIR / 'media'
 
 
 # ========================================================
-# EMAIL CONFIGURATION (SMTP via .env or Console Fallback)
+# EMAIL CONFIGURATION
 # ========================================================
+
 EMAIL_HOST = os.environ.get('EMAIL_HOST', '')
+
 if EMAIL_HOST:
+
     EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
-    EMAIL_PORT = int(os.environ.get('EMAIL_PORT', 587))
-    EMAIL_USE_TLS = env_bool('EMAIL_USE_TLS', default=True)
-    EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')
-    EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
+
+    EMAIL_PORT = int(
+        os.environ.get('EMAIL_PORT', 587)
+    )
+
+    EMAIL_USE_TLS = env_bool(
+        'EMAIL_USE_TLS',
+        default=True
+    )
+
+    EMAIL_HOST_USER = os.environ.get(
+        'EMAIL_HOST_USER',
+        ''
+    )
+
+    EMAIL_HOST_PASSWORD = os.environ.get(
+        'EMAIL_HOST_PASSWORD',
+        ''
+    )
+
 else:
+
     EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 
-DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'Laxmi Printing Press <noreply@laxmiprintingpress.com>')
-ADMIN_NOTIFICATION_EMAIL = os.environ.get('ADMIN_NOTIFICATION_EMAIL', os.environ.get('BUSINESS_EMAIL', 'info@laxmiprintingpress.com'))
+
+DEFAULT_FROM_EMAIL = os.environ.get(
+    'DEFAULT_FROM_EMAIL',
+    'Laxmi Printing Press <noreply@laxmiprintingpress.com>'
+)
+
+ADMIN_NOTIFICATION_EMAIL = os.environ.get(
+    'ADMIN_NOTIFICATION_EMAIL',
+    os.environ.get(
+        'BUSINESS_EMAIL',
+        'info@laxmiprintingpress.com'
+    )
+)
 
 
 # ========================================================
 # DEFAULT PRIMARY KEY
 # ========================================================
+
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 
 # ========================================================
 # WATERMARK & BUSINESS CONTACT CONFIGURATION
 # ========================================================
-WATERMARK_TEXT = os.environ.get('WATERMARK_TEXT', 'Laxmi Printing Press')
-WATERMARK_SUBTEXT = os.environ.get('WATERMARK_SUBTEXT', 'Sample Preview')
-WHATSAPP_BUSINESS_NUMBER = os.environ.get('WHATSAPP_BUSINESS_NUMBER', '919023497313')
-BUSINESS_PHONE = os.environ.get('BUSINESS_PHONE', '+91 90234 97313')
-BUSINESS_EMAIL = os.environ.get('BUSINESS_EMAIL', 'info@laxmiprintingpress.com')
+
+WATERMARK_TEXT = os.environ.get(
+    'WATERMARK_TEXT',
+    'Laxmi Printing Press'
+)
+
+WATERMARK_SUBTEXT = os.environ.get(
+    'WATERMARK_SUBTEXT',
+    'Sample Preview'
+)
+
+WHATSAPP_BUSINESS_NUMBER = os.environ.get(
+    'WHATSAPP_BUSINESS_NUMBER',
+    '919023497313'
+)
+
+BUSINESS_PHONE = os.environ.get(
+    'BUSINESS_PHONE',
+    '+91 90234 97313'
+)
+
+BUSINESS_EMAIL = os.environ.get(
+    'BUSINESS_EMAIL',
+    'info@laxmiprintingpress.com'
+)
